@@ -60,6 +60,17 @@ _IOS_NAMES = {t["name"] for t in _SHARED_IOS}
 
 _MCP_ONLY_TOOLS = [
     {
+        "name": "clarify_task",
+        "description": "Turn a natural-language goal into a reviewable Harness task card. This is read-only: it does not open apps, access accounts, or authorize external actions.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "goal": {"type": "string", "description": "Natural-language automation goal to clarify before planning or execution."},
+            },
+            "required": ["goal"],
+        },
+    },
+    {
         "name": "desktop_find_click",
         "description": "用自然语言描述屏幕上的元素，AI 自动定位坐标并点击。比 desktop_click 更智能，无需手动确认坐标。",
         "input_schema": {
@@ -212,6 +223,12 @@ async def _handle_desktop_find_click(arguments: dict):
     return _text("未找到元素，请用 desktop_screenshot 确认当前屏幕内容")
 
 
+async def _handle_clarify_task(arguments: dict):
+    from harness.clarify import build_task_card
+
+    return _text(json.dumps(build_task_card(arguments["goal"]), ensure_ascii=False, indent=2))
+
+
 async def _handle_skill_list(arguments: dict):
     from core.skills import list_skills
     return _text("\n".join(list_skills()) or "暂无 Skill")
@@ -302,6 +319,7 @@ async def _handle_runtime_snapshot(arguments: dict):
 
 
 _HANDLERS = {
+    "clarify_task": _handle_clarify_task,
     "desktop_find_click": _handle_desktop_find_click,
     "skill_list": _handle_skill_list,
     "skill_run": _handle_skill_run,

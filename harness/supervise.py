@@ -12,6 +12,7 @@ from typing import Any
 
 from core.redact import redact_text
 from harness.doctor import check_android, check_chrome
+from harness.handoff import build_human_step
 
 
 ROOT = Path(__file__).parent.parent
@@ -55,9 +56,17 @@ def _process_text(value: str | bytes | None) -> str:
     return value or ""
 
 
-def repair_task(manifest: dict[str, Any], evidence: str) -> dict[str, str]:
+def repair_task(manifest: dict[str, Any], evidence: str) -> dict[str, Any]:
     skill = str(manifest.get("skill", ""))
     trace = str(manifest.get("trace", ""))
+    handoff = build_human_step(
+        reason="ui_drift",
+        message="The saved Skill no longer matches the current interface and needs a supervised repair.",
+        action="Open the target system in its current state, then review the redacted failure evidence before rerunning repair.",
+        resume_condition="The changed target element or a stable replacement can be identified without using raw coordinates.",
+        resume_command=f"python run.py harness/agent -- --goal {json.dumps(f'Repair Skill {skill} from trace {trace}')} --dry-run",
+        evidence={"available": bool(evidence)},
+    )
     return {
         "status": "needs_repair",
         "goal": (
@@ -65,6 +74,7 @@ def repair_task(manifest: dict[str, Any], evidence: str) -> dict[str, str]:
             "prefer MCP/CLI/API or DOM/UI-node/template evidence over coordinates, and do not submit, publish, send, approve, pay, delete, or mutate remote data."
         ),
         "evidence": redact_text(evidence[-2000:]),
+        "human_step": handoff,
     }
 
 

@@ -76,6 +76,15 @@ def test_agent_bootstrap_and_supervised_run_are_documented():
     assert (ROOT / "docs" / "supervised-run.zh-CN.md").exists()
 
 
+def test_task_clarification_is_bilingual_and_documented():
+    for filename in ("README.md", "README.zh-CN.md", "AGENTS.md"):
+        text = (ROOT / filename).read_text(encoding="utf-8")
+        assert "harness/clarify" in text
+
+    assert (ROOT / "docs" / "task-clarification.md").exists()
+    assert (ROOT / "docs" / "task-clarification.zh-CN.md").exists()
+
+
 def test_app_routes_distinguish_direct_integrations_from_desktop_fallbacks():
     text = (ROOT / "showcase" / "app" / "README.md").read_text(encoding="utf-8")
     integration = (ROOT / "showcase" / "app" / "integration" / "README.md").read_text(encoding="utf-8")

@@ -35,16 +35,19 @@ async def _pause_if_login_required(page, handoff_on_login: bool = False) -> dict
         return None
     url = page.url
     if handoff_on_login:
+        from harness.handoff import build_human_step
+
         try:
             title = await page.title()
         except Exception:
             title = ""
-        return {
-            "reason": "login_required",
-            "message": "Complete login, MFA, or the requested identity check in the local browser before resuming.",
-            "evidence": {"url": url, "title": title or ""},
-            "resume_condition": "The target page is no longer a login page.",
-        }
+        return build_human_step(
+            reason="login_required",
+            message="Complete login, MFA, or the requested identity check in the local browser before resuming.",
+            action="Complete the required login, MFA, or identity check in the local browser window.",
+            resume_condition="The target page is no longer a login page.",
+            evidence={"url": url, "title": title or ""},
+        )
     print(f"\n🔐 检测到登录页：{url}", flush=True)
     print("   请在 Chrome 中完成登录，然后按回车继续...", flush=True)
     try:

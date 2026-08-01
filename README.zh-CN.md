@@ -63,13 +63,21 @@ python run.py harness/demo            # 无 Key、无联网、无外部操作的
 
 ### 3. 讲清楚工作步骤，让 Agent 生成 Skill
 
-先用 [任务描述模板](docs/workflow-template.zh-CN.md) 把流程写清楚，然后执行：
+先把一句需求整理为安全的任务卡；该命令不访问应用、账号或文件：
+
+```bash
+python run.py harness/clarify -- --goal "从我的 CRM 提取今天的订单表格"
+```
+
+再用 [任务描述模板](docs/workflow-template.zh-CN.md) 把流程写清楚，然后执行：
 
 ```bash
 python run.py harness/agent -- --goal "把我描述的流程先规划一下，不要真正提交或发布" --dry-run
 python run.py harness/agent -- --goal "按我描述的流程跑通一次，并导出成可复用 Skill" --export skills/my_workflow.py
 python run.py skills/my_workflow
 ```
+
+任务卡会标出可能的操作对象、你只需完成的一项准备动作，以及后续是否需要显式确认外部操作。详见[任务澄清](docs/task-clarification.zh-CN.md)。
 
 浏览器类任务先启动专用 Chrome：
 
@@ -373,6 +381,9 @@ Harness 是**探索工具，不是生产执行器**。用它快速验证"这件�
 ```bash
 # 第一步：看 LLM 怎么拆解，确认方向
 python run.py harness/agent -- --goal "提取这个网页里的表格数据" --dry-run
+
+# 可选：先把模糊需求整理为只读任务卡，再决定是否规划
+python run.py harness/clarify -- --goal "提取这个网页里的表格数据"
 
 # 可选：先让 Agent 读取本机环境、可用 Skill 和安全边界
 python run.py harness/runtime --json

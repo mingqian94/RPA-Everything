@@ -38,7 +38,7 @@ python /path/to/rpa-everything/mcp_server.py
 }
 ```
 
-**连接后可用工具（34 个）：**
+**连接后可用工具（35 个）：**
 
 | 工具 | 说明 |
 |---|---|
@@ -53,6 +53,7 @@ python /path/to/rpa-everything/mcp_server.py
 | `desktop_type` | 输入文字（中文自动走剪贴板） |
 | `desktop_hotkey` | 发送快捷键 |
 | `desktop_find_click` | 截图 → LLM 视觉识别 → 点击 |
+| `clarify_task` | 将自然语言需求整理为只读、可审阅的任务卡 |
 | `android_devices` | 列出 ADB 设备 |
 | `android_screenshot` | 截取 Android 设备屏幕 |
 | `android_tap` | 按像素坐标或屏幕比例点击 |
@@ -109,6 +110,7 @@ python run.py skills/my_skill
 
 ```bash
 # 只看规划，不执行
+python run.py harness/clarify -- --goal "帮我查今天的 OJ 排行榜"
 python run.py harness/agent -- --goal "帮我查今天的 OJ 排行榜" --dry-run
 
 # 完整执行

@@ -66,4 +66,4 @@ def test_orchestrate_exposes_trace_json():
 
 def test_mcp_exposes_solidify_and_run_center():
     names = {tool["name"] for tool in mcp_server._MCP_ONLY_TOOLS}
-    assert {"skill_solidify", "run_list", "runtime_snapshot"} <= names
+    assert {"clarify_task", "skill_solidify", "run_list", "runtime_snapshot"} <= names

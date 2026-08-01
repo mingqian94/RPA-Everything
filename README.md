@@ -66,13 +66,21 @@ Follow the bilingual [ten-minute first-use guide](docs/first-use.md) to extract 
 
 ### 3. Describe the workflow and generate a Skill
 
-Use [the workflow template](docs/workflow-template.zh-CN.md) if you need a structure, then run:
+Turn a one-line request into a safe task card first; this does not access apps, accounts, or files:
+
+```bash
+python run.py harness/clarify -- --goal "Extract today's order table from my CRM"
+```
+
+Then use [the workflow template](docs/workflow-template.zh-CN.md) if you need a structure, then run:
 
 ```bash
 python run.py harness/agent -- --goal "Plan my described workflow first. Do not submit, publish, or send anything." --dry-run
 python run.py harness/agent -- --goal "Run through my described workflow once and export a reusable Skill." --export skills/my_workflow.py
 python run.py skills/my_workflow
 ```
+
+The task card identifies the likely execution surface, the one preparation step you need to take, and whether a later run needs explicit external-action confirmation. See [task clarification](docs/task-clarification.md).
 
 For browser tasks, start the dedicated Chrome first:
 
@@ -372,6 +380,9 @@ The Harness is an **exploration tool, not a production executor**. Use it to qui
 ```bash
 # Step 1: see how the LLM decomposes the goal, confirm the direction
 python run.py harness/agent -- --goal "extract the table from this page" --dry-run
+
+# Optional: turn an ambiguous request into a read-only task card before planning
+python run.py harness/clarify -- --goal "extract the table from this page"
 
 # Optional: let an Agent inspect local readiness, Skills, and safety boundaries before planning
 python run.py harness/runtime --json
