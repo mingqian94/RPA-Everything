@@ -594,6 +594,25 @@ def export_trace(goal: str, results: list[dict], output_path: str) -> None:
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     skill_name = path.stem
+    trace_tools = {
+        str(item.get("tool", ""))
+        for result in results
+        for item in result.get("trace", [])
+        if not item.get("is_error")
+    }
+    uses_saved_skill = any(str(result.get("skill", "")).startswith("skill:") for result in results)
+    imports = ["import asyncio"]
+    if uses_saved_skill:
+        imports.extend(["import subprocess", "import sys"])
+    if any(tool.startswith("android_") for tool in trace_tools):
+        imports.append("from core.android import AndroidDevice")
+    if any(tool.startswith("browser_") for tool in trace_tools):
+        imports.append("from core.browser import open_page")
+    if any(tool.startswith("desktop_") for tool in trace_tools):
+        imports.append(
+            "from core.desktop import click as desktop_click, hotkey as desktop_hotkey, type_text as desktop_type"
+        )
+    imports.append("from core.logger import SkillLogger")
     lines = [
         '"""',
         "[自动生成] Harness 执行轨迹初稿",
@@ -602,19 +621,14 @@ def export_trace(goal: str, results: list[dict], output_path: str) -> None:
         "请 review 后再用于生产：桌面坐标和真实外部副作用步骤尤其需要人工确认。",
         '"""',
         "",
-        "import asyncio",
-        "import subprocess",
-        "import sys",
-        "from core.android import AndroidDevice",
-        "from core.browser import open_page",
-        "from core.desktop import click as desktop_click, hotkey as desktop_hotkey, type_text as desktop_type",
-        "from core.logger import SkillLogger",
+        *imports,
         "",
         "",
         "async def main():",
         f'    log = SkillLogger("{skill_name}")',
     ]
 
+    body_start = len(lines)
     browser_started = False
     android_started = False
     for result in results:
@@ -639,6 +653,8 @@ def export_trace(goal: str, results: list[dict], output_path: str) -> None:
                 lines.append("    page = await page_ctx.__aenter__()")
                 browser_started = True
             if tool == "browser_navigate":
+                lines.append("    if page_ctx is not None:")
+                lines.append("        await page_ctx.__aexit__(None, None, None)")
                 lines.append(f'    page_ctx = open_page({args.get("url", "")!r})')
                 lines.append("    page = await page_ctx.__aenter__()")
                 browser_started = True
@@ -713,7 +729,15 @@ def export_trace(goal: str, results: list[dict], output_path: str) -> None:
                 lines.append(f"    # TODO: review tool call: {tool} {args!r}")
 
     if browser_started:
-        lines.append("    await page_ctx.__aexit__(None, None, None)")
+        body = lines[body_start:]
+        del lines[body_start:]
+        lines.extend(["    page_ctx = None", "    try:"])
+        lines.extend(f"    {line}" for line in body)
+        lines.extend([
+            "    finally:",
+            "        if page_ctx is not None:",
+            "            await page_ctx.__aexit__(None, None, None)",
+        ])
     lines += [
         '    log.finish({"exported_from_trace": True})',
         "",

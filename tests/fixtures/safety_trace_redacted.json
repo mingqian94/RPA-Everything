@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "goal": "Submit a reviewed form using redacted runtime values.",
+  "results": [
+    {
+      "skill": "browser_explore",
+      "label": "Safety regression fixture",
+      "status": "ok",
+      "trace": [
+        {
+          "tool": "browser_navigate",
+          "args": {"url": "https://example.com/form?token=<redacted>"},
+          "is_error": false
+        },
+        {
+          "tool": "browser_type",
+          "args": {"selector": "#contact", "text": "<redacted-email>"},
+          "is_error": false
+        },
+        {
+          "tool": "browser_click",
+          "args": {"selector": "#submit"},
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}

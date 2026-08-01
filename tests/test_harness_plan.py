@@ -219,3 +219,25 @@ def test_export_trace_writes_browser_and_android_steps(tmp_path):
     assert "dev.tap_ui_node(text='发布'" in text
     assert "restore_ime=True" in text
     assert "route: browser_dom" in text
+    assert "try:" in text
+    assert "finally:" in text
+    assert "if page_ctx is not None:" in text
+    compile(text, str(out), "exec")
+
+
+@pytest.mark.unit
+def test_export_trace_omits_unused_platform_imports(tmp_path):
+    out = tmp_path / "browser_only.py"
+    harness.export_trace("open a public page", [{
+        "status": "ok",
+        "label": "browser",
+        "trace": [
+            {"tool": "browser_navigate", "args": {"url": "https://example.com"}, "is_error": False},
+        ],
+    }], str(out))
+
+    text = out.read_text(encoding="utf-8")
+    assert "from core.browser import open_page" in text
+    assert "from core.android" not in text
+    assert "from core.desktop" not in text
+    assert "import subprocess" not in text

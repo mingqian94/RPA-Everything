@@ -25,6 +25,9 @@ Windows：
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup.ps1
 python run.py harness/doctor --fix
+
+# 不填写 Key 也能验证任务卡、生命周期预览和本地 Word 产物
+powershell -ExecutionPolicy Bypass -File tools\verify-first-use.ps1
 ```
 
 macOS / Linux：

@@ -30,6 +30,9 @@ def test_solidify_trace_exports_checked_skill_and_manifest(tmp_path):
     assert "Chrome DevTools" in result["supervision"]["preflight"][0]
     assert result["review"]["target_platforms"] == ["browser"]
     assert result["review"]["last_supervised_run"] is None
+    assert "\\" not in result["trace"]
+    assert "\\" not in result["skill"]
+    assert "\\" not in result["manifest"]
 
 
 @pytest.mark.unit

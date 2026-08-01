@@ -4,6 +4,8 @@
 
 ## 推荐贡献闭环
 
+第一次贡献可直接跟做[完整生命周期示例](examples/contributor-lifecycle/README.zh-CN.md)：从公开、无登录、无外部写入的 SOP 和 trace 开始，生成 Skill 与 manifest，再监督首跑并核对可见结果。
+
 把一个可重复任务按 `SOP → trace → Skill → manifest → 监督首跑` 的路径提交：先用不含真实数据的 SOP 描述流程，再用 `--dry-run` 或合成 fixture 留下可审阅证据，最后补充 manifest 的平台、证据和风险说明。不要为提交 PR 而真实发布、发送、审批、付款、删除或改动远端数据。
 
 GitHub 已提供 Bug、自动化目标建议和 PR 模板。提交前请先阅读 [SECURITY.md](SECURITY.md)；公共 Issue 和 PR 不要包含密钥、Cookie、客户数据、私有 URL 或未审阅截图。

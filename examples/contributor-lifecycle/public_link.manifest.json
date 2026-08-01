@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "trace": "examples/contributor-lifecycle/trace.json",
+  "skill": "examples/contributor-lifecycle/public_link.py",
+  "dry_run_steps": [
+    {
+      "tool": "browser_navigate",
+      "args": {
+        "url": "https://example.com"
+      }
+    },
+    {
+      "tool": "browser_click",
+      "args": {
+        "selector": "a[href='https://iana.org/domains/example']"
+      }
+    }
+  ],
+  "syntax_checked": true,
+  "evidence": {
+    "counts": {
+      "browser_command": 1,
+      "dom_selector": 1
+    },
+    "steps": [
+      {
+        "tool": "browser_navigate",
+        "level": "browser_command"
+      },
+      {
+        "tool": "browser_click",
+        "level": "dom_selector"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "selected": "browser_dom",
+      "reason": "The public page exposes a stable href and needs no visual coordinate guess.",
+      "fallbacks": [
+        "browser_vision_with_review",
+        "human_confirmation"
+      ],
+      "vision": "last resort after DOM evidence is unavailable"
+    }
+  ],
+  "supervision": {
+    "preflight": [
+      "Chrome DevTools must be reachable at the configured CDP endpoint."
+    ],
+    "result_review": "A zero process exit is not proof of a business result; inspect declared output or visible evidence before scheduling.",
+    "drift_recovery": "On selector/template/UI-node failure, stop without retrying external actions, preserve redacted output, and return a repair task based on the original trace."
+  },
+  "review": {
+    "target_platforms": [
+      "browser"
+    ],
+    "required_permissions": [
+      "Chrome DevTools access to the dedicated RPA browser profile"
+    ],
+    "input_assumptions": [
+      "The trace represents one reviewed workflow and does not contain real secrets.",
+      "Runtime values must be supplied as arguments or ${secret:name} references, not copied from the trace."
+    ],
+    "external_action_risk": "none_detected",
+    "checklist": [
+      "Confirm the target system, account scope, and expected business result.",
+      "Check each preflight requirement on the target machine.",
+      "Review generated code and every non-selector/coordinate action before the first run.",
+      "Run once under supervision and inspect the business result before scheduling."
+    ],
+    "last_supervised_run": {
+      "attempted_at": "2026-08-01T15:44:47.774433+00:00",
+      "status": "needs_result_review",
+      "exit_code": 0,
+      "evidence_available": true
+    }
+  },
+  "tool_count": 2,
+  "review_reasons": [],
+  "status": "ready_for_supervised_run",
+  "next_step": "Run once under supervision and review evidence before scheduling."
+}

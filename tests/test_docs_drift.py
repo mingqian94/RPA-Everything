@@ -85,6 +85,11 @@ def test_task_clarification_is_bilingual_and_documented():
     assert (ROOT / "docs" / "task-clarification.zh-CN.md").exists()
 
 
+def test_windows_first_use_acceptance_is_repeatable():
+    assert (ROOT / "tools" / "verify-first-use.ps1").exists()
+    assert "verify-first-use.ps1" in (ROOT / "QUICKSTART.zh-CN.md").read_text(encoding="utf-8")
+
+
 def test_app_routes_distinguish_direct_integrations_from_desktop_fallbacks():
     text = (ROOT / "showcase" / "app" / "README.md").read_text(encoding="utf-8")
     integration = (ROOT / "showcase" / "app" / "integration" / "README.md").read_text(encoding="utf-8")

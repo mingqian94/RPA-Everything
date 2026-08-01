@@ -32,6 +32,21 @@ def test_clarify_routes_phone_tasks_to_android_preflight():
     assert card["human_steps"][0]["id"] == "device_ready"
 
 
+def test_clarify_does_not_treat_local_file_creation_as_a_remote_change():
+    card = build_task_card("Read a local Word input and create a local report")
+
+    assert card["task_type"] == "data"
+    assert card["status"] == "ready_to_plan"
+    assert "remote_change" not in card["safety"]["detected_side_effects"]
+
+
+def test_clarify_detects_mutation_when_a_remote_system_is_named():
+    card = build_task_card("Create a customer record in the CRM")
+
+    assert card["status"] == "needs_confirmation"
+    assert "remote_change" in card["safety"]["detected_side_effects"]
+
+
 def test_human_step_has_one_action_and_a_safe_resume_condition():
     handoff = build_human_step(
         reason="login_required",

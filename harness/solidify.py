@@ -147,8 +147,8 @@ def solidify_trace(trace_path: str, output_path: str) -> dict[str, Any]:
     dry_run = replay_trace_sync(record, dry_run=True)
     manifest = {
         "version": 2,
-        "trace": str(Path(trace_path)),
-        "skill": str(output),
+        "trace": Path(trace_path).as_posix(),
+        "skill": output.as_posix(),
         "dry_run_steps": dry_run,
         "syntax_checked": True,
         "evidence": summarize_evidence(record),
@@ -160,7 +160,7 @@ def solidify_trace(trace_path: str, output_path: str) -> dict[str, Any]:
     }
     manifest_path = output.with_name(f"{output.stem}.manifest.json")
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    manifest["manifest"] = str(manifest_path)
+    manifest["manifest"] = manifest_path.as_posix()
     return manifest
 
 

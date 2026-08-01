@@ -12,12 +12,23 @@ python run.py showcase/office/word_report/word_report -- \
   --data '["第一段内容……", "第二段内容……"]'
 ```
 
+Windows PowerShell 不想处理 JSON 引号时，重复使用 `--paragraph`：
+
+```powershell
+python run.py showcase/office/word_report/word_report -- `
+  --output report.docx `
+  --title "本周数据简报" `
+  --paragraph "第一段内容" `
+  --paragraph "第二段内容"
+```
+
 ## 参数
 
 | 参数 | 说明 |
 |---|---|
 | `--title` | 文档标题（一级标题） |
 | `--data` | JSON 数组，字符串列表，每项是一个正文段落 |
+| `--paragraph` | 单个正文段落，可重复使用；与 `--data` 二选一 |
 | `--output` | 输出的 `.docx` 路径 |
 
 ## 适用场景

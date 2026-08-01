@@ -16,8 +16,13 @@ _SIDE_EFFECTS = {
     "approve": ("approve", "审批", "同意", "批准"),
     "pay": ("pay", "payment", "付款", "支付", "转账"),
     "delete": ("delete", "删除", "清空"),
-    "remote_change": ("修改", "更新", "写入", "录入", "提交", "create"),
 }
+
+_MUTATION_WORDS = ("create", "update", "modify", "write", "record", "修改", "更新", "写入", "录入", "提交", "创建")
+_REMOTE_CONTEXT_WORDS = (
+    "remote", "crm", "website", "account", "system", "server", "cloud", "form", "record",
+    "远端", "网页", "网站", "账号", "系统", "后台", "服务器", "云端", "表单", "工单", "记录",
+)
 
 
 def _contains(goal: str, keywords: tuple[str, ...]) -> bool:
@@ -39,7 +44,10 @@ def classify_task_type(goal: str) -> str:
 
 
 def detect_side_effects(goal: str) -> list[str]:
-    return [name for name, keywords in _SIDE_EFFECTS.items() if _contains(goal, keywords)]
+    detected = [name for name, keywords in _SIDE_EFFECTS.items() if _contains(goal, keywords)]
+    if _contains(goal, _MUTATION_WORDS) and _contains(goal, _REMOTE_CONTEXT_WORDS):
+        detected.append("remote_change")
+    return detected
 
 
 def _human_steps(task_type: str) -> list[dict[str, Any]]:

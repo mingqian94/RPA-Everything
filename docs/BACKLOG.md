@@ -11,7 +11,7 @@ Scheduled launch: **2026-07-22 00:01 PT** (15:01 China Standard Time).
 - [ ] Replace the Product Hunt gallery placeholder with at least two real assets: a short end-to-end recording and a readable screenshot of the generated Skill / manifest. Do not present generated art as execution evidence.
 - [ ] Cut a 30-60 second browser workflow demo: describe task -> dry-run plan -> trace -> solidified Skill -> supervised run evidence.
 - [ ] Publish a tagged GitHub release with a concise changelog, supported-platform statement, and the one-command install path.
-- [ ] Run a clean Windows installation check: setup, doctor, dry-run, and one local showcase. Record failures as issues rather than silently fixing them.
+- [x] Run a clean Windows installation check: setup, doctor, task clarification/no-key preview, and one local showcase. Evidence: `docs/platform-compatibility.md`.
 - [ ] Verify the macOS install path with a real user or CI-capable maintainer. Do not upgrade the support claim without evidence.
 - [ ] Prepare launch-day copy: a GitHub release note, a short social post, and answers to expected questions about safety, reliability, LLM cost, and OS support.
 
@@ -25,9 +25,9 @@ Scheduled launch: **2026-07-22 00:01 PT** (15:01 China Standard Time).
 ### P1: First 30 Days After Launch
 
 - [ ] Convert the three most common user goals into copy-paste workflow templates and reproducible Skills.
-- [ ] Turn the clean-install results into a small platform compatibility matrix: Windows, macOS, Android, iPhone assist, Linux, and HarmonyOS.
+- [x] Turn the clean-install results into a small platform compatibility matrix: Windows, macOS, Android, iPhone assist, Linux, and HarmonyOS.
 - [x] Add an issue template for failed setup / doctor results and a feature-request template for a new automation target.
-- [ ] Add one contribution-ready example that starts as an SOP, captures a trace, and lands as a reviewed Skill.
+- [x] Add one contribution-ready example that starts as an SOP, captures a trace, and lands as a reviewed Skill.
 - [ ] Review Product Hunt and GitHub feedback weekly; close the loop with a public changelog entry for accepted fixes.
 
 ## Product Backlog
@@ -36,7 +36,7 @@ Scheduled launch: **2026-07-22 00:01 PT** (15:01 China Standard Time).
 
 - [x] Make Skill manifests easier to inspect: input assumptions, target platform, required permissions, external-action risk, and last supervised run.
 - [x] Record the evidence level used by each solidified step (network/API, DOM selector, template, coordinate), its fallback, and the latest supervised proof.
-- [ ] Add regression fixtures for trace solidification and redaction so a framework change cannot weaken safety boundaries unnoticed.
+- [x] Add regression fixtures for trace solidification and redaction so a framework change cannot weaken safety boundaries unnoticed.
 - [x] Improve run history export for bug reports while keeping screenshots, URLs, and secrets opt-in and redacted by default.
 - [x] Add a clear recovery path when a deterministic Skill detects UI drift: stop, capture redacted evidence, and return a repair task to the Agent.
 - [x] Return `needs_human_step` for browser login/MFA, including evidence, the requested user action, and a resume condition. Extend this to other interaction types only when their detection is reliable.

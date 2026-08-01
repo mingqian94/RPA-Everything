@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "goal": "Open a public example page and follow its documentation link without any external write action.",
+  "results": [
+    {
+      "skill": "browser_explore",
+      "label": "Follow the public documentation link",
+      "status": "ok",
+      "route": {
+        "selected": "browser_dom",
+        "reason": "The public page exposes a stable href and needs no visual coordinate guess.",
+        "fallbacks": ["browser_vision_with_review", "human_confirmation"],
+        "vision": "last resort after DOM evidence is unavailable"
+      },
+      "trace": [
+        {
+          "tool": "browser_navigate",
+          "args": {"url": "https://example.com"},
+          "is_error": false
+        },
+        {
+          "tool": "browser_click",
+          "args": {"selector": "a[href='https://iana.org/domains/example']"},
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}
