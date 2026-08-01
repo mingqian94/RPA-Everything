@@ -2,33 +2,26 @@
 
 This is the working backlog for a local-first Harness Agent: an Agent explores a repeated task once, then the result becomes a reviewed deterministic Skill. Priorities are ordered by user value and evidence, not by feature count.
 
-## Current Milestone: Product Hunt Launch
+## Current Milestone: First Reliable User Workflow
 
-Scheduled launch: **2026-07-22 00:01 PT** (15:01 China Standard Time).
+The next milestone is not broader platform coverage. It is one non-technical user completing a useful workflow from plain-language description to a reviewed, repeatable Skill with clear evidence and recovery behavior.
 
-### P0: Before Launch
+### P0: Product Readiness
 
-- [ ] Replace the Product Hunt gallery placeholder with at least two real assets: a short end-to-end recording and a readable screenshot of the generated Skill / manifest. Do not present generated art as execution evidence.
-- [ ] Cut a 30-60 second browser workflow demo: describe task -> dry-run plan -> trace -> solidified Skill -> supervised run evidence.
-- [ ] Publish a tagged GitHub release with a concise changelog, supported-platform statement, and the one-command install path.
-- [x] Run a clean Windows installation check: setup, doctor, task clarification/no-key preview, and one local showcase. Evidence: `docs/platform-compatibility.md`.
+- [ ] Record a real 30-60 second browser workflow: task card -> dry-run -> trace -> solidified Skill -> supervised result evidence. Do not present generated art as execution evidence.
+- [ ] Reduce first-run configuration to a guided doctor result with precise next actions, without handling or storing user secrets in the repository.
 - [ ] Verify the macOS install path with a real user or CI-capable maintainer. Do not upgrade the support claim without evidence.
-- [ ] Prepare launch-day copy: a GitHub release note, a short social post, and answers to expected questions about safety, reliability, LLM cost, and OS support.
+- [ ] Publish the next tagged GitHub release after the guided onboarding and real workflow demo are complete; include a concise changelog and verified platform statement.
+- [x] Run a clean Windows installation check: setup, doctor, task clarification/no-key preview, and one local showcase. Evidence: `docs/platform-compatibility.md`.
+- [x] Turn the clean-install results into a platform compatibility matrix: Windows, macOS, Android, iPhone assist, Linux, and HarmonyOS.
 
-### P0: Launch Day
-
-- [ ] At 15:01 China Standard Time, verify the Product Hunt page and GitHub install link from a clean browser session.
-- [ ] Respond to substantive Product Hunt comments promptly and honestly. Explain what is already deterministic, what remains supervised, and what is not supported.
-- [ ] Log recurring questions, installation failures, and requested targets in GitHub issues with reproduction details.
-- [ ] Do not solicit mass upvotes, create fake engagement, or make claims not backed by the repository and demos.
-
-### P1: First 30 Days After Launch
+### P1: User Validation
 
 - [ ] Convert the three most common user goals into copy-paste workflow templates and reproducible Skills.
-- [x] Turn the clean-install results into a small platform compatibility matrix: Windows, macOS, Android, iPhone assist, Linux, and HarmonyOS.
-- [x] Add an issue template for failed setup / doctor results and a feature-request template for a new automation target.
-- [x] Add one contribution-ready example that starts as an SOP, captures a trace, and lands as a reviewed Skill.
-- [ ] Review Product Hunt and GitHub feedback weekly; close the loop with a public changelog entry for accepted fixes.
+- [ ] Record recurring setup failures and requested automation targets as reproducible GitHub issues.
+- [ ] Review user feedback weekly and reflect accepted fixes in the changelog.
+- [x] Add issue templates for failed setup and new automation targets.
+- [x] Add a contribution-ready example that starts as an SOP, captures a trace, and lands as a reviewed Skill.
 
 ## Product Backlog
 
@@ -43,7 +36,6 @@ Scheduled launch: **2026-07-22 00:01 PT** (15:01 China Standard Time).
 
 ### P1: Non-Developer Onboarding
 
-- [ ] Reduce first-run configuration to a guided doctor result with precise next actions, without handling or storing user secrets in the repository.
 - [x] Add a safe Agent bootstrap and no-key lifecycle preview: install dependencies, create only a template config, then inspect a bundled trace without network or external actions.
 - [x] Add a read-only Agent runtime snapshot: available Skills, connected browser/device state, safety policy, and the recommended next command.
 - [x] Add a plain-language Skill review checklist before a user enables scheduling or external actions.
@@ -59,7 +51,7 @@ Scheduled launch: **2026-07-22 00:01 PT** (15:01 China Standard Time).
 
 ### P2: Ecosystem and Community
 
-- [ ] Publish a short contributor guide for the full path: SOP -> trace -> Skill -> manifest -> supervised verification.
+- [x] Publish a short contributor guide for the full path: SOP -> trace -> Skill -> manifest -> supervised verification.
 - [ ] Curate accepted community Skills by evidence quality, maintenance status, and safety boundary, not by raw quantity.
 - [ ] Add an integration example for a desktop coding Agent that installs the repository Skill and calls the MCP server.
 

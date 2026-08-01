@@ -90,6 +90,10 @@ def test_windows_first_use_acceptance_is_repeatable():
     assert "verify-first-use.ps1" in (ROOT / "QUICKSTART.zh-CN.md").read_text(encoding="utf-8")
 
 
+def test_repository_docs_exclude_campaign_specific_material():
+    assert not (ROOT / "docs" / "marketing").exists()
+
+
 def test_app_routes_distinguish_direct_integrations_from_desktop_fallbacks():
     text = (ROOT / "showcase" / "app" / "README.md").read_text(encoding="utf-8")
     integration = (ROOT / "showcase" / "app" / "integration" / "README.md").read_text(encoding="utf-8")
