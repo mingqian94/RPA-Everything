@@ -25,14 +25,14 @@ def test_check_python_requires_modern_version(monkeypatch):
 
 
 @pytest.mark.unit
-def test_check_config_missing_is_required_failure(monkeypatch, tmp_path):
+def test_check_config_missing_is_optional_for_desktop_agent_path(monkeypatch, tmp_path):
     monkeypatch.setattr(doctor, "ROOT", tmp_path)
 
     result = doctor.check_config()
 
     assert result.name == "config_yaml"
     assert not result.ok
-    assert result.required
+    assert not result.required
     assert "config.yaml.example" in result.fix
 
 
@@ -56,7 +56,7 @@ def test_apply_safe_fixes_creates_missing_config(monkeypatch, tmp_path):
 
     assert (tmp_path / "config.yaml").exists()
     assert len(actions) == 1
-    assert "Add llm.api_key" in actions[0]
+    assert "built-in planner/vision" in actions[0]
 
 
 @pytest.mark.unit
@@ -114,9 +114,8 @@ def test_guidance_returns_one_prioritized_agent_action_for_missing_packages():
     assert guidance["next_action"]["id"] == "install_python_packages"
     assert guidance["next_action"]["owner"] == "agent"
     assert "requirements.txt" in guidance["next_action"]["command"]
-    assert {item["check"] for item in guidance["blocking_items"]} == {
-        "python_packages", "config_yaml", "chrome_cdp",
-    }
+    assert {item["check"] for item in guidance["blocking_items"]} == {"python_packages", "chrome_cdp"}
+    assert any(item["check"] == "config_yaml" for item in guidance["warnings"])
 
 
 @pytest.mark.unit
@@ -147,6 +146,48 @@ def test_guidance_ready_state_routes_agent_to_safe_task_clarification():
     assert guidance["status"] == "ready"
     assert guidance["next_action"]["id"] == "clarify_first_task"
     assert "harness/clarify" in guidance["next_action"]["command"]
+
+
+@pytest.mark.unit
+def test_guidance_requires_model_config_only_when_explicitly_requested():
+    checks = [
+        doctor.Check("python", True, "3.12"),
+        doctor.Check("python_packages", True, "ok"),
+        doctor.Check("config_yaml", False, "template", "Add a local key.", required=False),
+        doctor.Check("chrome_cdp", True, "ready", required=False),
+    ]
+
+    desktop_agent = doctor.build_guidance(checks, target="browser")
+    built_in_llm = doctor.build_guidance(checks, target="browser", require_llm=True)
+
+    assert desktop_agent["ready"]
+    assert not built_in_llm["ready"]
+    assert built_in_llm["next_action"]["id"] == "configure_model_key"
+
+
+@pytest.mark.unit
+def test_human_output_routes_unconfigured_users_to_desktop_agent(capsys):
+    doctor._print_human([
+        doctor.Check("python", True, "3.12"),
+        doctor.Check("config_yaml", False, "template", required=False),
+    ])
+
+    output = capsys.readouterr().out
+    assert "desktop Agent" in output
+    assert "harness/clarify" in output
+    assert "harness/agent" not in output
+
+
+@pytest.mark.unit
+def test_require_llm_is_blocking_without_guided_mode(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["doctor.py", "--require-llm", "--json"])
+    monkeypatch.setattr(doctor, "run_checks", lambda include_optional: [
+        doctor.Check("python", True, "3.12"),
+        doctor.Check("config_yaml", False, "template", required=False),
+    ])
+
+    with pytest.raises(SystemExit):
+        doctor.main()
 
 
 @pytest.mark.unit

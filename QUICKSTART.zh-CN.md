@@ -40,10 +40,10 @@ sh tools/setup.sh
 python run.py harness/doctor --fix
 ```
 
-`--fix` 只会创建缺失的 `config.yaml`，不会写入 API Key、启动浏览器或执行任何外部操作。打开 `config.yaml`，填写 `llm.api_key` 和 `llm.model` 后，再运行一次：
+`--fix` 只会创建缺失的 `config.yaml`，不会写入 API Key、启动浏览器或执行任何外部操作。桌面端 Agent 使用 MCP/CLI 不需要模型 Key；只有选择内置 Planner 或 LLM 视觉兜底时，才在本地填写 `llm.api_key` 和 `llm.model`，并使用 `--require-llm` 检查：
 
 ```bash
-python run.py harness/doctor
+python run.py harness/doctor --guided --require-llm --json
 ```
 
 Android 和 iPhone 的 `WARN` 是可选能力提示；暂时不做手机自动化时可以忽略。

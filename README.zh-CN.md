@@ -37,7 +37,7 @@ macOS / Linux：
 sh tools/setup.sh
 ```
 
-安装完成后，打开 `config.yaml`，填写 `llm.api_key` 和 `llm.model`。
+Codex、Claude Desktop 等桌面端 Agent 通过 MCP/CLI 驱动时，不需要另外配置模型 Key。`llm.api_key` 和 `llm.model` 仅供框架内置 Planner 或 LLM 视觉兜底使用，是可选配置。
 
 也可以让能执行命令的 Agent 完成安全安装、体检和本地 demo：
 
@@ -80,7 +80,7 @@ python run.py harness/public-demo
 python run.py harness/clarify -- --goal "从我的 CRM 提取今天的订单表格"
 ```
 
-再用 [任务描述模板](docs/workflow-template.zh-CN.md) 把流程写清楚，然后执行：
+再用 [任务描述模板](docs/workflow-template.zh-CN.md) 把流程写清楚。桌面端 Agent 可以直接使用自身模型能力，通过 MCP/CLI 编写并保存 Skill；下面的内置 Planner 路径是可选能力，需要本地模型配置：
 
 ```bash
 python run.py harness/agent -- --goal "把我描述的流程先规划一下，不要真正提交或发布" --dry-run
@@ -109,7 +109,7 @@ sh tools/start_chrome.sh   # macOS
 | n8n / Zapier | 无代码流程编排 | 遇到复杂 UI 操作或私有系统就断 |
 | RPA 平台（UiPath 等） | 企业级录制回放 | 重，贵，AI 能力弱 |
 | Claude Computer Use | AI 直接看屏幕、算坐标、操作鼠标键盘 | 每次执行都要模型重新"看懂"界面：有 token 成本，且 LLM 从截图猜坐标本身不够可靠（这个项目就踩过 Retina 屏幕坐标系不一致导致的误点击） |
-| **本框架** | AI 对话生成脚本，脚本定时执行 | 探索成本高（需要 Claude API） |
+| **本框架** | 桌面端 Agent 对话生成脚本，脚本定时执行 | 仅内置 Planner/视觉兜底需要可选模型 API Key |
 
 **核心取舍**：用 AI 降低"写自动化脚本"的门槛，但执行时不依赖 AI——流程固化后是纯脚本，零 AI 成本、高稳定性。
 
@@ -570,7 +570,7 @@ iPhone 路线是半自动：可以准备手机、复制文案、打开 App、截
 
 | 工具 | 说明 |
 |---|---|
-| `orchestrate` | 接受自然语言目标，自动规划并执行多个 Skill；支持 `dry_run`（只规划）、`export`（导出骨架脚本）、`export_trace`（按真实工具调用导出初稿脚本）、`sop`（执行后截图验证） |
+| `orchestrate` | 接受自然语言目标，自动规划并执行多个 Skill；支持 `dry_run`（只规划）、`export`（导出骨架脚本）、`export_trace`（按真实工具调用导出初稿脚本）、`sop`（执行后截图验证）。该工具属于可选的内置 Planner 路径，使用时需要本地模型配置。 |
 | `skill_solidify` | 将 trace JSON 固化为可监督首跑的 Skill，并返回语法检查和风险 review 清单 |
 | `run_list` | 查询最近 Skill 运行记录或单次运行详情 |
 | `runtime_snapshot` | 只读输出本机 Harness 环境、可用 Skill/能力、安全边界和下一步建议 |

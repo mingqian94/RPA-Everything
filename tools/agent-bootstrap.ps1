@@ -17,13 +17,10 @@ if ($IPhone) { $SetupArgs += "-IPhone" }
 $Python = Join-Path $Root ".venv\Scripts\python.exe"
 Write-Host "`n[check] Running safe doctor setup"
 & $Python run.py harness/doctor --fix --required-only
-$DoctorExit = $LASTEXITCODE
 
 Write-Host "`n[demo] Running the no-key lifecycle preview"
 & $Python run.py harness/demo
 
 Write-Host "`nBootstrap complete."
-if ($DoctorExit -ne 0) {
-    Write-Host "LLM configuration is still expected to be incomplete. Add llm.api_key / llm.model to config.yaml before planning a real task."
-}
-Write-Host "Next safe command: $Python run.py harness/agent -- --goal `"Plan a read-only task only. Do not submit, publish, send, approve, pay, delete, or modify remote data.`" --dry-run"
+Write-Host "A separate model key is optional when a desktop Agent drives MCP/CLI."
+Write-Host "Next safe command: $Python run.py harness/clarify -- --goal `"<describe the user's workflow>`""

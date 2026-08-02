@@ -36,6 +36,9 @@ def _recommended_next_command(checks: list[Check]) -> str:
     required_failed = [check for check in checks if check.required and not check.ok]
     if required_failed:
         return "python run.py harness/doctor --fix"
+    config = next((check for check in checks if check.name == "config_yaml"), None)
+    if config is None or not config.ok:
+        return 'python run.py harness/clarify -- --goal "<user workflow>"'
     return 'python run.py harness/agent -- --goal "Describe the task, plan it first, and do not submit or publish anything." --dry-run'
 
 
@@ -49,6 +52,7 @@ def build_runtime_snapshot(include_optional: bool = True) -> dict[str, Any]:
         "version": 1,
         "ready": required_ready,
         "checks": [_check_payload(check) for check in checks],
+        "built_in_llm_ready": any(check.name == "config_yaml" and check.ok for check in checks),
         "capabilities": capabilities,
         "skills": skills,
         "safety": {

@@ -40,7 +40,7 @@ macOS / Linux:
 sh tools/setup.sh
 ```
 
-After setup, open `config.yaml` and fill `llm.api_key` / `llm.model`.
+No separate model key is required when Codex, Claude Desktop, or another desktop Agent drives the MCP/CLI tools. Local `llm.api_key` / `llm.model` settings are optional and used only by the built-in Planner or LLM vision fallback.
 
 An Agent with shell access can perform the safe install, doctor, and local demo:
 
@@ -83,7 +83,7 @@ Turn a one-line request into a safe task card first; this does not access apps, 
 python run.py harness/clarify -- --goal "Extract today's order table from my CRM"
 ```
 
-Then use [the workflow template](docs/workflow-template.zh-CN.md) if you need a structure, then run:
+Then use [the workflow template](docs/workflow-template.zh-CN.md) if you need a structure. A desktop Agent can write and save the Skill through MCP/CLI with its own model capability. The optional built-in Planner path below requires local model configuration:
 
 ```bash
 python run.py harness/agent -- --goal "Plan my described workflow first. Do not submit, publish, or send anything." --dry-run
@@ -112,7 +112,7 @@ Before a first supervised run or scheduling, read the [Skill review guide](docs/
 | n8n / Zapier | No-code workflow orchestration | Breaks on complex UI operations or private systems |
 | RPA platforms (UiPath etc.) | Enterprise record-and-replay | Heavy, expensive, weak AI capabilities |
 | Claude Computer Use | AI looks at the screen, computes coordinates, moves the mouse | The model must re-understand the UI on every run: token cost per execution, and LLMs guessing coordinates from screenshots is inherently unreliable (this project hit real mis-clicks caused by Retina coordinate-system mismatches) |
-| **This framework** | AI generates the script through conversation; the script runs on a schedule | Exploration phase requires a Claude API key |
+| **This framework** | A desktop Agent generates the script through conversation; the script runs on a schedule | Built-in Planner/vision fallback needs an optional model API key |
 
 **The core trade-off**: use AI to lower the barrier of *writing* automation, but never depend on AI at *execution* time — once a workflow is solidified it's a plain script: zero AI cost, high stability.
 
@@ -563,7 +563,7 @@ The iPhone path is semi-automation: it can prepare the phone, copy text, open an
 
 | Tool | Description |
 |---|---|
-| `orchestrate` | Takes a natural-language goal, plans and executes multiple Skills; supports `dry_run` (plan only), `export` (skeleton script), `export_trace` (first-draft script from actual tool calls), `sop` (post-run screenshot verification) |
+| `orchestrate` | Takes a natural-language goal, plans and executes multiple Skills; supports `dry_run` (plan only), `export` (skeleton script), `export_trace` (first-draft script from actual tool calls), `sop` (post-run screenshot verification). This is an optional built-in Planner path; using it requires local model configuration. |
 | `skill_solidify` | Turns a trace JSON into a supervised-run Skill and returns syntax-check and review findings |
 | `run_list` | Lists recent Skill runs or reads one run record |
 | `runtime_snapshot` | Reads local Harness readiness, available Skills/capabilities, safety boundaries, and the recommended next command without changing local state |

@@ -9,7 +9,7 @@ The next milestone is not broader platform coverage. It is one non-technical use
 ### P0: Product Readiness
 
 - [ ] Record a real 30-60 second browser workflow: task card -> dry-run -> trace -> solidified Skill -> supervised result evidence. Do not present generated art as execution evidence.
-- [ ] Reduce first-run configuration to a guided doctor result with precise next actions, without handling or storing user secrets in the repository.
+- [x] Reduce first-run configuration to a guided doctor result with precise next actions; desktop-Agent users are not blocked on a second model key.
 - [ ] Verify the macOS install path with a real user or CI-capable maintainer. Do not upgrade the support claim without evidence.
 - [ ] Publish the next tagged GitHub release after the guided onboarding and real workflow demo are complete; include a concise changelog and verified platform statement.
 - [x] Add a reproducible public browser lifecycle that validates a declared result artifact without login, an LLM key, or external writes.

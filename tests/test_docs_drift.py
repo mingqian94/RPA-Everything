@@ -101,6 +101,18 @@ def test_guided_doctor_and_public_demo_are_bilingual_and_documented():
     assert (ROOT / "docs" / "demos" / "public-lifecycle.zh-CN.md").exists()
 
 
+def test_desktop_agent_path_does_not_imply_a_second_model_key():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme_zh = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
+    agent_guide = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+
+    assert "No separate model key is required" in readme
+    assert "built-in Planner path" in readme
+    assert "不需要另外配置模型 Key" in readme_zh
+    assert "可选的内置 Planner 路径" in readme_zh
+    assert "可选的内置 Planner 路径" in agent_guide
+
+
 def test_repository_docs_exclude_campaign_specific_material():
     assert not (ROOT / "docs" / "marketing").exists()
 

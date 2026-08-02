@@ -9,7 +9,7 @@ import shutil
 import sys
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +77,8 @@ def check_config() -> Check:
             "config_yaml",
             False,
             "config.yaml not found",
-            "Copy config.yaml.example to config.yaml and fill llm.api_key / llm.model.",
+            "Optional: copy config.yaml.example to config.yaml for the built-in planner or vision fallback.",
+            required=False,
         )
     text = config.read_text(encoding="utf-8", errors="replace")
     placeholder = "<your-anthropic-api-key>" in text
@@ -87,7 +88,8 @@ def check_config() -> Check:
         "config_yaml",
         ok,
         "exists" if ok else "exists but still looks like a template",
-        "Open config.yaml and replace <your-anthropic-api-key> with a real key or gateway key.",
+        "Optional: configure a local model key only for the built-in planner or vision fallback.",
+        required=False,
     )
 
 
@@ -228,7 +230,7 @@ def _action_for_check(check: Check) -> dict[str, Any]:
     }
 
 
-def build_guidance(checks: list[Check], target: str = "auto") -> dict[str, Any]:
+def build_guidance(checks: list[Check], target: str = "auto", require_llm: bool = False) -> dict[str, Any]:
     """Prioritize environment work for an Agent or a non-technical user."""
     if target not in {"auto", "browser", "desktop", "android", "ios", "local"}:
         raise ValueError(f"Unsupported target: {target}")
@@ -236,7 +238,11 @@ def build_guidance(checks: list[Check], target: str = "auto") -> dict[str, Any]:
     target_check = _TARGET_CHECK.get(target)
     blocking = [
         check for check in checks
-        if not check.ok and (check.required or check.name == target_check)
+        if not check.ok and (
+            (check.required and check.name != "config_yaml")
+            or check.name == target_check
+            or (require_llm and check.name == "config_yaml")
+        )
     ]
     warnings = [
         check for check in checks
@@ -263,6 +269,7 @@ def build_guidance(checks: list[Check], target: str = "auto") -> dict[str, Any]:
     return {
         "version": 1,
         "target": target,
+        "require_llm": require_llm,
         "status": status,
         "ready": not blocking,
         "summary": summary,
@@ -290,7 +297,9 @@ def apply_safe_fixes(checks: list[Check]) -> list[str]:
     if config_check and not config_check.ok and not config.exists():
         if example.exists():
             shutil.copyfile(example, config)
-            actions.append("Created config.yaml from config.yaml.example. Add llm.api_key before using Harness.")
+            actions.append(
+                "Created config.yaml from config.yaml.example. Model settings are optional and only needed for the built-in planner/vision."
+            )
         else:
             actions.append("Could not create config.yaml: config.yaml.example is missing.")
     return actions
@@ -318,9 +327,14 @@ def _print_human(checks: list[Check], guidance: dict[str, Any] | None = None) ->
     elif required_failed:
         print("  Fix the FAIL items above, then rerun: python run.py harness/doctor")
     else:
-        print('  Describe a workflow and export a first Skill:')
-        print('  python run.py harness/agent -- --goal "Open the target system and do X" --dry-run')
-        print('  python run.py harness/agent -- --goal "Open the target system and do X" --export skills/my_workflow.py')
+        config_ready = any(c.name == "config_yaml" and c.ok for c in checks)
+        if config_ready:
+            print('  Use the optional built-in Planner to draft a first Skill:')
+            print('  python run.py harness/agent -- --goal "Open the target system and do X" --dry-run')
+            print('  python run.py harness/agent -- --goal "Open the target system and do X" --export skills/my_workflow.py')
+        else:
+            print("  Ask your desktop Agent to read AGENTS.md, then clarify the workflow:")
+            print('  python run.py harness/clarify -- --goal "Describe the user workflow"')
     if optional_failed:
         print("\nOptional capabilities can stay WARN until you need that device type.")
 
@@ -330,6 +344,11 @@ def main():
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
     parser.add_argument("--required-only", action="store_true", help="Skip Android/iPhone optional checks.")
     parser.add_argument("--guided", action="store_true", help="Return one prioritized next action for a user or Agent.")
+    parser.add_argument(
+        "--require-llm",
+        action="store_true",
+        help="Treat local model configuration as required for the built-in planner or vision fallback.",
+    )
     parser.add_argument(
         "--target",
         choices=("auto", "browser", "desktop", "android", "ios", "local"),
@@ -350,7 +369,12 @@ def main():
         actions = apply_safe_fixes(checks)
         if actions:
             checks = run_checks(include_optional=include_optional)
-    guidance = build_guidance(checks, target=args.target) if args.guided else None
+    if args.require_llm:
+        checks = [
+            replace(check, required=True) if check.name == "config_yaml" else check
+            for check in checks
+        ]
+    guidance = build_guidance(checks, target=args.target, require_llm=args.require_llm) if args.guided else None
     if args.json:
         payload: object
         if guidance:

@@ -23,10 +23,10 @@ try {
     $DoctorRaw = (& $Python run.py harness/doctor --required-only --json | Out-String)
     $DoctorChecks = $DoctorRaw | ConvertFrom-Json
     $UnexpectedFailures = @($DoctorChecks | Where-Object {
-        $_.required -and -not $_.ok -and $_.name -ne "config_yaml"
+        $_.required -and -not $_.ok
     })
     Add-Result "doctor" ($UnexpectedFailures.Count -eq 0) (
-        "Python and packages are required; an untouched config template is allowed before the first no-key task."
+        "Python and packages are required; model configuration is optional for the desktop-Agent path."
     )
 
     $ClarifyRaw = (& $Python run.py harness/clarify -- --goal "Read a local Word input and create a local report" | Out-String)

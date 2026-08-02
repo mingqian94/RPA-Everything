@@ -11,6 +11,7 @@ from harness.doctor import Check
 def test_runtime_snapshot_reports_capabilities_and_safe_next_step(monkeypatch):
     monkeypatch.setattr(runtime, "run_checks", lambda include_optional: [
         Check("python", True, "3.11"),
+        Check("config_yaml", False, "template", required=False),
         Check("chrome_cdp", False, "off", required=False),
     ])
     monkeypatch.setattr(runtime, "build_skill_registry", lambda: {
@@ -24,7 +25,7 @@ def test_runtime_snapshot_reports_capabilities_and_safe_next_step(monkeypatch):
     assert snapshot["ready"]
     assert snapshot["capabilities"]["browser"][0]["name"] == "browser_explore"
     assert snapshot["skills"] == ["skills/local_report"]
-    assert "--dry-run" in snapshot["recommended_next_command"]
+    assert "harness/clarify" in snapshot["recommended_next_command"]
 
 
 @pytest.mark.unit
@@ -39,6 +40,20 @@ def test_runtime_snapshot_recommends_doctor_fix_for_required_failure(monkeypatch
 
     assert not snapshot["ready"]
     assert snapshot["recommended_next_command"] == "python run.py harness/doctor --fix"
+
+
+@pytest.mark.unit
+def test_runtime_snapshot_can_recommend_builtin_planner_when_model_is_configured(monkeypatch):
+    monkeypatch.setattr(runtime, "run_checks", lambda include_optional: [
+        Check("python", True, "3.11"),
+        Check("config_yaml", True, "exists", required=False),
+    ])
+    monkeypatch.setattr(runtime, "build_skill_registry", lambda: {})
+    monkeypatch.setattr(runtime, "list_skills", lambda: [])
+
+    snapshot = runtime.build_runtime_snapshot(include_optional=False)
+
+    assert "harness/agent" in snapshot["recommended_next_command"]
 
 
 @pytest.mark.unit

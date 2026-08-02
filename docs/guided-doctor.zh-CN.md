@@ -8,6 +8,12 @@ python run.py harness/doctor --guided --target browser --json
 
 目标支持 `auto`、`browser`、`desktop`、`android`、`ios` 和 `local`。选定目标后，对应前置条件会变为阻塞项。例如 Chrome 在通用体检中是可选项，但对浏览器任务是必需项。
 
+桌面端 Agent 通过 MCP 或 CLI 驱动时，模型配置是可选项。只有检查框架内置 Planner 或 LLM 视觉兜底时才显式启用：
+
+```bash
+python run.py harness/doctor --guided --target browser --require-llm --json
+```
+
 返回结果包括：
 
 - `blocking_items`：当前目标开始前必须解决的检查。

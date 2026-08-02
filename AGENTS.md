@@ -72,7 +72,7 @@ python /path/to/rpa-everything/mcp_server.py
 | `skill_list` | 列出所有可用 Skill |
 | `skill_run` | 运行已保存的 Skill |
 | `skill_save` | 将代码保存为新 Skill |
-| `orchestrate` | 接受自然语言目标，Harness 自动规划并执行；支持 `dry_run`、`export` 导出骨架脚本、`export_trace` 导出真实工具调用初稿脚本、`sop` 执行后截图验证 |
+| `orchestrate` | 接受自然语言目标，Harness 自动规划并执行；支持 `dry_run`、`export` 导出骨架脚本、`export_trace` 导出真实工具调用初稿脚本、`sop` 执行后截图验证；该工具属于可选的内置 Planner 路径，使用时需要本地模型配置 |
 | `skill_solidify` | 将 trace JSON 固化为可监督首跑的 Skill，并给出语法检查和风险 review 清单 |
 | `run_list` | 查询最近 Skill 运行记录或单次运行详情 |
 | `runtime_snapshot` | 只读查询本机 Harness 环境、可用 Skill/能力、安全边界和下一步建议 |
@@ -185,7 +185,7 @@ python run.py
 |---|---|
 | Chrome 以调试端口启动 | `curl -s http://localhost:9222/json` 有返回 |
 | Python 依赖已安装 | `pip install -r requirements.txt` |
-| config.yaml 已配置 | 至少填写 `llm.api_key` |
+| config.yaml 模型配置（可选） | 桌面 Agent 直连 MCP/CLI 不需要；仅内置 Planner/视觉兜底需填写 `llm.api_key` |
 | 新用户环境体检 | `python run.py harness/doctor` |
 | Android ADB 已配置（Android 手机类任务） | `python run.py showcase/mobile/android/adb_basics/adb_basics -- --devices` |
 | iPhone 半自动依赖已配置（iPhone 任务） | `pip install pymobiledevice3` 后运行 `python run.py showcase/mobile/ios/iphone_assist/iphone_assist -- --devices` |

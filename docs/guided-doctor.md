@@ -8,6 +8,12 @@ python run.py harness/doctor --guided --target browser --json
 
 Supported targets are `auto`, `browser`, `desktop`, `android`, `ios`, and `local`. Selecting a target makes its prerequisite blocking. For example, Chrome is optional in a general check but required for a browser workflow.
 
+Model configuration is optional when a desktop Agent drives MCP or CLI tools. To check the framework's built-in Planner or LLM vision fallback, opt in explicitly:
+
+```bash
+python run.py harness/doctor --guided --target browser --require-llm --json
+```
+
 The result contains:
 
 - `blocking_items`: checks that must pass for the selected target.
