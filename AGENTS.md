@@ -48,6 +48,7 @@ python /path/to/rpa-everything/mcp_server.py
 | `browser_type` | 在输入框输入文字 |
 | `browser_extract_text` | 提取页面文本 |
 | `browser_extract_table` | 提取页面表格（返回 JSON） |
+| `browser_evaluate` | 在页面中执行 JavaScript |
 | `desktop_screenshot` | 截取全屏 |
 | `desktop_click` | 点击屏幕坐标 |
 | `desktop_type` | 输入文字（中文自动走剪贴板） |

@@ -4,8 +4,9 @@
 
 ![CI](https://github.com/mingqian94/RPA-Everything/actions/workflows/ci.yml/badge.svg)
 
-<!-- demo gif here -->
+<!-- demo gif here
 ![RPA-Everything demo](docs/media/demo.gif)
+-->
 
 An AI-powered automation framework for everyone who works with repetitive computer tasks: describe the task in natural language, and AI turns it into a reusable script.
 
@@ -48,7 +49,7 @@ An Agent with shell access can perform the safe install, doctor, and local demo:
 powershell -ExecutionPolicy Bypass -File tools\agent-bootstrap.ps1
 ```
 
-It never writes a key, opens a login flow, or performs an external action. See [Agent bootstrap](docs/agent-bootstrap.zh-CN.md) for the prompt to give an Agent.
+It never writes a key, opens a login flow, or performs an external action. See [Agent bootstrap](docs/agent-bootstrap.md) for the prompt to give an Agent.
 
 ### 2. Check readiness
 
@@ -83,7 +84,7 @@ Turn a one-line request into a safe task card first; this does not access apps, 
 python run.py harness/clarify -- --goal "Extract today's order table from my CRM"
 ```
 
-Then use [the workflow template](docs/workflow-template.zh-CN.md) if you need a structure. A desktop Agent can write and save the Skill through MCP/CLI with its own model capability. The optional built-in Planner path below requires local model configuration:
+Then use [the workflow template](docs/workflow-template.md) if you need a structure. A desktop Agent can write and save the Skill through MCP/CLI with its own model capability. The optional built-in Planner path below requires local model configuration:
 
 ```bash
 python run.py harness/agent -- --goal "Plan my described workflow first. Do not submit, publish, or send anything." --dry-run
@@ -221,7 +222,8 @@ rpa-everything/
 │   └── start_chrome.bat     # Launch debug Chrome (Windows)
 │
 ├── logs/                    # Execution logs (auto-generated, 30-day retention by default)
-├── config.yaml              # Config template
+├── config.yaml.example      # Tracked config template
+├── config.yaml              # Optional local config (git-ignored)
 ├── mcp_server.py            # MCP Server entry point
 ├── run.py                   # Unified runner (`rpa` command after pip install -e .)
 └── pyproject.toml
@@ -316,12 +318,18 @@ brew install python@3.12
 
 Also grant your terminal Screen Recording permission in System Settings → Privacy & Security.
 
-### 2. Configure
+### 2. Optional local model configuration
 
-Copy `config.yaml` and fill it in, or use environment variables:
+Skip this step when a desktop Agent drives the MCP/CLI tools. Only the optional built-in Planner and LLM vision fallback need a local model configuration. For a manual install, copy the tracked template to the git-ignored local file, or set the environment variable:
 
 ```bash
+# macOS / Linux
+cp config.yaml.example config.yaml
 export ANTHROPIC_API_KEY=<your-anthropic-api-key>
+
+# Windows PowerShell
+Copy-Item config.yaml.example config.yaml
+$env:ANTHROPIC_API_KEY="<your-anthropic-api-key>"
 ```
 
 ### 3. Launch Chrome (reusing your logged-in session)
@@ -498,9 +506,9 @@ Edit `~/.claude/claude_desktop_config.json` (create it if missing):
 
 Restart Claude Desktop; the `rpa-everything` toolbox appearing in the sidebar means you're connected.
 
-### Available tools (34)
+### Available tools (35)
 
-Browser, desktop, and Android tools share one schema definition with the agentic loop (`core/tools.py`), so they can't drift apart.
+Browser, desktop, Android, and iPhone tools share one schema definition with the agentic loop (`core/tools.py`), so their callable definitions stay aligned.
 
 **Browser**
 
@@ -563,6 +571,7 @@ The iPhone path is semi-automation: it can prepare the phone, copy text, open an
 
 | Tool | Description |
 |---|---|
+| `clarify_task` | Turn a natural-language request into a read-only task card for review before execution |
 | `orchestrate` | Takes a natural-language goal, plans and executes multiple Skills; supports `dry_run` (plan only), `export` (skeleton script), `export_trace` (first-draft script from actual tool calls), `sop` (post-run screenshot verification). This is an optional built-in Planner path; using it requires local model configuration. |
 | `skill_solidify` | Turns a trace JSON into a supervised-run Skill and returns syntax-check and review findings |
 | `run_list` | Lists recent Skill runs or reads one run record |
@@ -652,9 +661,14 @@ Skills under `showcase/` are generic examples — **their main value is structur
 
 | Platform | Status |
 |---|---|
-| macOS | ✅ Supported (Web + API + desktop control; needs Homebrew Python 3.12 + Screen Recording permission) |
-| Windows | ✅ Primary support (incl. pywinauto native window control; scheduling via cron_helper.ps1) |
-| HarmonyOS PC | ⏳ To be evaluated |
+| Windows | Verified for setup, no-key local flow, and the public browser lifecycle; native desktop support is implemented |
+| macOS | Web and desktop code paths are available; the latest clean-install acceptance has not yet been repeated on a real Mac |
+| Android | ADB tools and safe draft flows are implemented; real workflows require a connected device and per-app verification |
+| iPhone | Assistive only: diagnostics, copy text, launch app, and screenshots; no remote-touch claim |
+| Linux | Installer path exists; desktop automation is unverified |
+| HarmonyOS | Unverified; not currently claimed as supported |
+
+See the [platform compatibility matrix](docs/platform-compatibility.md) for exact evidence and remaining verification work.
 
 ---
 

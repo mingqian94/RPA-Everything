@@ -22,3 +22,5 @@
 - 不会写入 LLM/API Key，不会打开登录窗口，不会启动专用 Chrome，也不会调用真实业务系统。
 - 未填写模型配置时，`doctor` 只给出可选提醒，不阻塞桌面端 Agent 使用 MCP/CLI。
 - 只有使用框架内置 `harness/agent` Planner 或 LLM 视觉兜底时才需要本地模型配置；真实任务仍应先 dry-run，再由用户审核导出的 Skill。
+
+[English](agent-bootstrap.md)

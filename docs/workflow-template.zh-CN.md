@@ -31,12 +31,25 @@
 skills/（给这个流程起一个英文名，例如 crm/export_today_followups.py）
 ```
 
-推荐执行顺序：
+推荐的桌面端 Agent 执行顺序：
 
 ```bash
-python run.py harness/agent -- --goal "把上面的任务先规划一下" --dry-run
-python run.py harness/agent -- --goal "按上面的步骤跑通一次，但最后提交/发布前停住" --export skills/my_workflow.py
+python run.py harness/clarify -- --goal "把上面的任务整理成只读任务卡，不执行外部操作"
+```
+
+1. 把任务卡和模板交给桌面端 Agent。
+2. 让 Agent 读取 `AGENTS.md`，通过 MCP/CLI 在允许范围内探索并起草 `skills/my_workflow.py`。
+3. 人工审阅代码和前置条件后，进行一次看护首跑。
+4. 成功标准核对无误后，才考虑定时运行。
+
+Agent 保存并完成代码审阅后，再运行：
+
+```bash
 python run.py skills/my_workflow
 ```
 
+框架内置 Planner 是可选路径，需要本地模型配置；明确选择后可使用 `harness/agent --dry-run` 和 `--export`。
+
 如果任务会发消息、审批、发布、付款、删除远端数据，正式执行前必须加人工确认；不要在第一次探索时直接做最终动作。
+
+[English](workflow-template.md)

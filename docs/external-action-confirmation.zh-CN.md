@@ -33,3 +33,5 @@
 4. 执行后保存最小必要的结果证据，不保存账号、密钥、Cookie、客户隐私或完整敏感截图。
 
 对应的完整边界见 [SECURITY.md](../SECURITY.md)。
+
+[English](external-action-confirmation.md)

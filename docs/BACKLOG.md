@@ -9,6 +9,7 @@ The next milestone is not broader platform coverage. It is one non-technical use
 ### P0: Product Readiness
 
 - [ ] Record a real 30-60 second browser workflow: task card -> dry-run -> trace -> solidified Skill -> supervised result evidence. Do not present generated art as execution evidence.
+- [ ] Verify the default desktop-Agent path from a fresh checkout: install the repository Skill, connect MCP/CLI, describe one workflow, generate a deterministic Skill, and complete one supervised run without a second model key.
 - [x] Reduce first-run configuration to a guided doctor result with precise next actions; desktop-Agent users are not blocked on a second model key.
 - [ ] Verify the macOS install path with a real user or CI-capable maintainer. Do not upgrade the support claim without evidence.
 - [ ] Publish the next tagged GitHub release after the guided onboarding and real workflow demo are complete; include a concise changelog and verified platform statement.
@@ -55,7 +56,6 @@ The next milestone is not broader platform coverage. It is one non-technical use
 
 - [x] Publish a short contributor guide for the full path: SOP -> trace -> Skill -> manifest -> supervised verification.
 - [ ] Curate accepted community Skills by evidence quality, maintenance status, and safety boundary, not by raw quantity.
-- [ ] Add an integration example for a desktop coding Agent that installs the repository Skill and calls the MCP server.
 
 ## Explicitly Deferred
 

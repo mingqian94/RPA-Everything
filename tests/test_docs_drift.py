@@ -1,17 +1,32 @@
 """Static checks that keep public docs aligned with callable framework entrypoints."""
 
 import re
+from urllib.parse import unquote
 
 import mcp_server
 from core.skills import ROOT
 
 
-def test_agents_tool_count_matches_mcp_server():
-    text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    match = re.search(r"连接后可用工具（(\d+) 个）", text)
-    assert match, "AGENTS.md should document the MCP tool count."
+def test_documented_tool_counts_match_mcp_server():
+    patterns = {
+        "AGENTS.md": r"连接后可用工具（(\d+) 个）",
+        "README.md": r"Available tools \((\d+)\)",
+        "README.zh-CN.md": r"可用工具（(\d+) 个）",
+    }
+    for filename, pattern in patterns.items():
+        text = (ROOT / filename).read_text(encoding="utf-8")
+        match = re.search(pattern, text)
+        assert match, f"{filename} should document the MCP tool count."
+        assert int(match.group(1)) == len(mcp_server.ALL_TOOLS)
 
-    assert int(match.group(1)) == len(mcp_server.ALL_TOOLS)
+
+def test_public_agent_docs_list_every_mcp_tool():
+    tool_names = {tool["name"] for tool in mcp_server.ALL_TOOLS}
+
+    for filename in ("README.md", "README.zh-CN.md", "AGENTS.md"):
+        text = (ROOT / filename).read_text(encoding="utf-8")
+        missing = sorted(name for name in tool_names if f"`{name}`" not in text)
+        assert not missing, f"{filename} is missing MCP tools: {missing}"
 
 
 def test_harness_trace_export_is_documented():
@@ -53,7 +68,8 @@ def test_non_developer_onboarding_is_documented():
         assert "tools/setup.sh" in text
         assert "harness/doctor" in text
         assert "harness/runtime" in text
-        assert "workflow-template.zh-CN.md" in text
+    assert "workflow-template.md" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "workflow-template.zh-CN.md" in (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
 
 
 def test_first_use_guides_are_bilingual_and_linked():
@@ -111,6 +127,29 @@ def test_desktop_agent_path_does_not_imply_a_second_model_key():
     assert "不需要另外配置模型 Key" in readme_zh
     assert "可选的内置 Planner 路径" in readme_zh
     assert "可选的内置 Planner 路径" in agent_guide
+
+
+def test_user_templates_have_english_and_chinese_versions():
+    for stem in ("agent-bootstrap", "workflow-template", "external-action-confirmation"):
+        assert (ROOT / "docs" / f"{stem}.md").exists()
+        assert (ROOT / "docs" / f"{stem}.zh-CN.md").exists()
+
+
+def test_active_local_markdown_links_resolve():
+    broken: list[str] = []
+    for path in ROOT.rglob("*.md"):
+        if any(part in {".git", ".venv"} for part in path.parts):
+            continue
+        text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+        for match in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", text):
+            target = match.group(1).strip().strip("<>")
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            relative = unquote(target.split("#", 1)[0])
+            if relative and not (path.parent / relative).exists():
+                broken.append(f"{path.relative_to(ROOT)} -> {target}")
+
+    assert not broken, "Broken local Markdown links:\n" + "\n".join(broken)
 
 
 def test_repository_docs_exclude_campaign_specific_material():

@@ -30,7 +30,7 @@ The Harness marks capabilities with `side_effect_level`:
 
 For commit-like actions, Harness blocks execution unless `--confirm-external` is explicitly passed. Do not bypass this for workflows that publish, send, approve, pay, delete, or change production systems.
 
-Before a real external action, record its exact target, scope, count, success signal, and approving person with the [external-action confirmation template](docs/external-action-confirmation.zh-CN.md). `--confirm-external` records an explicit runtime choice; it does not replace this human review.
+Before a real external action, record its exact target, scope, count, success signal, and approving person with the [external-action confirmation template](docs/external-action-confirmation.md). `--confirm-external` records an explicit runtime choice; it does not replace this human review.
 
 ## Browser And Prompt Injection
 
@@ -87,7 +87,7 @@ Expected safe matches include placeholder environment variable names, documentat
 
 ## Supported Platforms
 
-Windows and macOS are the currently exercised desktop targets. Android ADB is the main mobile automation path. Linux and HarmonyOS may work for some primitives but should be treated as unverified until tested.
+Windows is the currently verified clean-install desktop target. macOS desktop and browser code paths exist, but the latest acceptance run has not been repeated on a real Mac. Android ADB is the main mobile automation path; iPhone support is assistive only. Linux and HarmonyOS are unverified. See [the platform compatibility matrix](docs/platform-compatibility.md) for the evidence behind each claim.
 
 ## Reporting
 

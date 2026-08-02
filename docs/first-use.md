@@ -44,4 +44,4 @@ Expected result: the terminal reports that a CSV was saved, and `first-use-table
 
 You installed the runtime, connected the dedicated browser, performed a read-only browser task, and saved a local result. No LLM call, account, or external business action was involved.
 
-Next, use the [workflow template](workflow-template.zh-CN.md) to describe one repeated task. Start every new workflow with `--dry-run`; keep publishing, sending, approval, payment, deletion, and remote changes behind explicit confirmation.
+Next, use the [workflow template](workflow-template.md) to describe one repeated task. Start with a read-only task card and a reviewed dry-run or supervised draft; keep publishing, sending, approval, payment, deletion, and remote changes behind explicit confirmation.

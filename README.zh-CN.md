@@ -4,8 +4,9 @@
 
 ![CI](https://github.com/mingqian94/RPA-Everything/actions/workflows/ci.yml/badge.svg)
 
-<!-- demo gif here -->
+<!-- demo gif here
 ![RPA-Everything 演示](docs/media/demo.gif)
+-->
 
 一个面向所有职场人的智能自动化框架：用自然语言描述任务，AI 帮你把重复操作变成可复用的脚本。
 
@@ -218,7 +219,8 @@ rpa-everything/
 │   └── start_chrome.bat     # 启动调试 Chrome（Windows）
 │
 ├── logs/                    # 执行日志（自动生成，默认保留 30 天）
-├── config.yaml              # 配置模板
+├── config.yaml.example      # 仓库内配置模板
+├── config.yaml              # 可选本地配置（Git 忽略）
 ├── mcp_server.py            # MCP Server 入口
 ├── run.py                   # 统一执行入口（pip install -e . 后可用 rpa 命令）
 └── pyproject.toml
@@ -317,12 +319,18 @@ brew install python@3.12
 
 同时在「系统设置 → 隐私与安全性 → 屏幕录制」中授权终端。
 
-### 2. 配置
+### 2. 可选的本地模型配置
 
-复制 `config.yaml` 并填写，或设置环境变量：
+桌面端 Agent 通过 MCP/CLI 驱动时可跳过本步骤。只有可选的内置 Planner 和 LLM 视觉兜底需要本地模型配置。手动安装时，可把仓库模板复制为 Git 忽略的本地配置，或设置环境变量：
 
 ```bash
+# macOS / Linux
+cp config.yaml.example config.yaml
 export ANTHROPIC_API_KEY=<your-anthropic-api-key>
+
+# Windows PowerShell
+Copy-Item config.yaml.example config.yaml
+$env:ANTHROPIC_API_KEY="<your-anthropic-api-key>"
 ```
 
 ### 3. 启动 Chrome（复用已登录状态）
@@ -505,9 +513,9 @@ MCP Server 是本框架的对话入口，让用户无需写代码，通过与 Cl
 
 重启 Claude Desktop，左侧工具栏出现 `rpa-everything` 即表示接入成功。
 
-### 可用工具（34 个）
+### 可用工具（35 个）
 
-浏览器、桌面和 Android 工具与 agentic loop 共享同一份定义（`core/tools.py`），不会漂移。
+浏览器、桌面、Android 和 iPhone 工具与 agentic loop 共享同一份定义（`core/tools.py`），调用定义保持一致。
 
 **浏览器**
 
@@ -570,6 +578,7 @@ iPhone 路线是半自动：可以准备手机、复制文案、打开 App、截
 
 | 工具 | 说明 |
 |---|---|
+| `clarify_task` | 把自然语言需求整理成只读任务卡，执行前先供用户审阅 |
 | `orchestrate` | 接受自然语言目标，自动规划并执行多个 Skill；支持 `dry_run`（只规划）、`export`（导出骨架脚本）、`export_trace`（按真实工具调用导出初稿脚本）、`sop`（执行后截图验证）。该工具属于可选的内置 Planner 路径，使用时需要本地模型配置。 |
 | `skill_solidify` | 将 trace JSON 固化为可监督首跑的 Skill，并返回语法检查和风险 review 清单 |
 | `run_list` | 查询最近 Skill 运行记录或单次运行详情 |
@@ -659,9 +668,14 @@ CI 会在每个 PR 上自动跑 lint + 测试。
 
 | 平台 | 状态 |
 |---|---|
-| macOS | ✅ 支持（Web + API + 桌面控制，需 Homebrew Python 3.12 + 屏幕录制权限）|
-| Windows | ✅ 主要支持（含 pywinauto 原生窗口控制，定时任务用 cron_helper.ps1）|
-| HarmonyOS PC | ⏳ 待评估 |
+| Windows | 已验证安装、无 Key 本地流程和公开浏览器生命周期；已实现原生桌面能力 |
+| macOS | 已有 Web 和桌面代码路径；最近一轮尚未在真实 Mac 上重复干净安装验收 |
+| Android | 已实现 ADB 工具和安全起草流程；真实任务需要连接设备并逐 App 验证 |
+| iPhone | 仅辅助能力：诊断、复制文本、打开 App、截图；不宣称远程触控 |
+| Linux | 已有安装路径；桌面自动化尚未验证 |
+| HarmonyOS | 尚未验证，目前不宣称支持 |
+
+具体证据和待验证项见[平台兼容矩阵](docs/platform-compatibility.zh-CN.md)。
 
 ---
 

@@ -15,15 +15,15 @@ User explains the work
 
 Every stage has a concrete artifact: plan output, trace JSON, Python Skill, manifest, structured log, and optional screenshot/SOP evidence. Run history is available with `python run.py harness/runs -- --limit 20`.
 
-## Verified Capability Matrix
+## Capability And Evidence Matrix
 
-| Path | What can be demonstrated now | Guardrail |
+| Path | Available capability | Current evidence and guardrail |
 |---|---|---|
-| Browser | Reuse a logged-in dedicated Chrome session; navigate, extract, click, type, and export a trace-derived Skill | Prefer DOM selectors; start in dry-run and protect final external actions |
-| Desktop | Screenshot, input, hotkeys, and template matching on Windows/macOS | Coordinate-based trace steps remain `needs_review` until replaced with a stable template or UI selector |
-| Android | ADB diagnostics, screenshots, UI-node actions, Unicode input, files, and slow draft workflows | Final publishing is off by default and needs explicit confirmation |
-| iPhone | Device diagnostics, copy text, launch an app, screenshot evidence | Assistive only; no remote touch or final publishing claim |
-| Office files | Deterministic Excel, PPT, and Word generation or processing | Local files only; validate outputs before sharing |
+| Browser | Navigate, extract, click, type, reuse a dedicated Chrome profile, and export a trace-derived Skill | Public lifecycle verified on Windows; authenticated systems need their own supervised proof. Prefer DOM selectors and protect final external actions. |
+| Desktop | Screenshot, input, hotkeys, Windows UI Automation, and cross-platform template matching | Implemented for Windows/macOS; latest clean-install evidence is Windows only. Coordinate steps remain `needs_review` until replaced by a template or stable UI selector. |
+| Android | ADB diagnostics, screenshots, UI-node actions, Unicode input, files, and slow draft workflows | Device- and app-dependent. Final publishing is off by default and needs explicit confirmation. |
+| iPhone | Device diagnostics, copy text, launch an app, screenshot evidence | Assistive only; no remote touch or final publishing claim. |
+| Office files | Deterministic Excel, PPT, and Word generation or processing | Local no-key DOCX generation is included in the Windows acceptance check; validate outputs before sharing. |
 
 ## Repeatable Demos
 

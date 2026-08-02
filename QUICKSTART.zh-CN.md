@@ -64,9 +64,18 @@ python run.py harness/demo
 
 复制 [任务描述模板](docs/workflow-template.zh-CN.md)，补全目标系统、开始前的准备、人工步骤、成功标准和禁止事项。
 
-第一次一定先只看计划：
+先生成一张只读任务卡，不连接业务系统，也不执行操作：
 
 ```bash
+python run.py harness/clarify -- --goal "把我描述的工作流整理成任务卡，不要提交、发布、发送或删除任何内容"
+```
+
+把任务卡和完整人工步骤交给桌面端 Agent，让它读取 `AGENTS.md`，通过 MCP/CLI 做只读探索并起草 Skill。桌面端 Agent 使用自身模型能力，不需要第二个模型 Key。
+
+只有明确选择框架内置 Planner 时，才先完成可选模型配置，然后运行：
+
+```bash
+python run.py harness/doctor --guided --require-llm --json
 python run.py harness/agent -- --goal "把我描述的工作流先规划出来，不要提交、发布、发送或删除任何内容" --dry-run
 ```
 
@@ -80,15 +89,17 @@ tools\start_chrome.bat
 sh tools/start_chrome.sh
 ```
 
-## 4. 导出、检查、再运行
+## 4. 生成、检查、再运行
 
-确认计划合理后，导出为一个可以继续完善的 Skill：
+确认任务卡和探索范围合理后，让桌面端 Agent 把确定性代码保存到 `skills/my_workflow.py`，并说明输入、前置条件、成功标准和外部操作风险。先审阅代码，再进行人工看护首跑。
+
+如果使用可选的内置 Planner，可以用命令导出骨架 Skill：
 
 ```bash
 python run.py harness/agent -- --goal "按我描述的步骤探索并导出 Skill，最终提交或发布前必须停下" --export skills/my_workflow.py
 ```
 
-命令会生成两个文件：
+该命令会生成两个文件：
 
 - `skills/my_workflow.py`：需要 review 并补齐 `TODO` 的可执行脚本。
 - `skills/my_workflow.README.md`：目标、运行方式、执行前检查和外部操作风险提示。
