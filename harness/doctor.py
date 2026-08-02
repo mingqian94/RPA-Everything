@@ -11,8 +11,14 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).parent.parent
+_TARGET_CHECK = {
+    "browser": "chrome_cdp",
+    "android": "android_adb",
+    "ios": "ios_pymobiledevice3",
+}
 
 
 @dataclass
@@ -142,6 +148,137 @@ def run_checks(include_optional: bool = True) -> list[Check]:
     return checks
 
 
+def _action_for_check(check: Check) -> dict[str, Any]:
+    """Return one concrete next action without embedding user secrets."""
+    if check.name == "python":
+        return {
+            "id": "install_python",
+            "check": check.name,
+            "owner": "user",
+            "action": "Install Python 3.11 or newer, then reopen the terminal.",
+            "command": "",
+            "completion": "python --version reports 3.11 or newer.",
+        }
+    if check.name == "python_packages":
+        return {
+            "id": "install_python_packages",
+            "check": check.name,
+            "owner": "agent",
+            "action": "Install the repository dependencies in the active Python environment.",
+            "command": "python -m pip install -r requirements.txt",
+            "completion": "The python_packages check reports OK.",
+        }
+    if check.name == "config_yaml" and "not found" in check.detail:
+        return {
+            "id": "create_config_template",
+            "check": check.name,
+            "owner": "agent",
+            "action": "Create the local config template without adding a key.",
+            "command": "python run.py harness/doctor --fix --required-only",
+            "completion": "config.yaml exists locally and remains excluded from Git.",
+        }
+    if check.name == "config_yaml":
+        return {
+            "id": "configure_model_key",
+            "check": check.name,
+            "owner": "user",
+            "action": "Set llm.api_key and llm.model in local config.yaml. Do not paste the key into chat or commit it.",
+            "command": "",
+            "completion": "The config_yaml check reports OK without exposing the key.",
+        }
+    if check.name == "chrome_cdp":
+        command = "tools\\start_chrome.bat" if sys.platform == "win32" else "sh tools/start_chrome.sh"
+        return {
+            "id": "start_browser",
+            "check": check.name,
+            "owner": "agent",
+            "action": "Start the dedicated Chrome profile and wait for the DevTools endpoint.",
+            "command": command,
+            "commands": {
+                "Windows": "tools\\start_chrome.bat",
+                "macOS": "sh tools/start_chrome.sh",
+            },
+            "completion": "http://127.0.0.1:9222/json/version responds with Chrome metadata.",
+        }
+    if check.name == "android_adb":
+        return {
+            "id": "connect_android",
+            "check": check.name,
+            "owner": "user",
+            "action": "Connect, unlock, and authorize the intended Android device.",
+            "command": "python run.py showcase/mobile/android/adb_basics/adb_basics -- --devices",
+            "completion": "Exactly the intended device is listed as online.",
+        }
+    if check.name == "ios_pymobiledevice3":
+        return {
+            "id": "prepare_iphone",
+            "check": check.name,
+            "owner": "user",
+            "action": "Install the helper if needed, then connect, unlock, and trust the intended iPhone.",
+            "command": "python run.py showcase/mobile/ios/iphone_assist/iphone_assist -- --devices",
+            "completion": "The intended USB iPhone is detected.",
+        }
+    return {
+        "id": f"fix_{check.name}",
+        "check": check.name,
+        "owner": "user",
+        "action": check.fix or f"Resolve the {check.name} check.",
+        "command": "",
+        "completion": f"The {check.name} check reports OK.",
+    }
+
+
+def build_guidance(checks: list[Check], target: str = "auto") -> dict[str, Any]:
+    """Prioritize environment work for an Agent or a non-technical user."""
+    if target not in {"auto", "browser", "desktop", "android", "ios", "local"}:
+        raise ValueError(f"Unsupported target: {target}")
+
+    target_check = _TARGET_CHECK.get(target)
+    blocking = [
+        check for check in checks
+        if not check.ok and (check.required or check.name == target_check)
+    ]
+    warnings = [
+        check for check in checks
+        if not check.ok and check not in blocking
+    ]
+    actions = [_action_for_check(check) for check in blocking]
+
+    if actions:
+        next_action = actions[0]
+        status = "blocked"
+        summary = f"{len(blocking)} blocking check(s) remain for target '{target}'."
+    else:
+        next_action = {
+            "id": "clarify_first_task",
+            "check": "ready",
+            "owner": "agent",
+            "action": "Turn the user's first workflow into a read-only task card before planning execution.",
+            "command": 'python run.py harness/clarify -- --goal "<user workflow>"',
+            "completion": "The task card names the target, human preparation step, and external-action boundary.",
+        }
+        status = "ready"
+        summary = f"Environment is ready for target '{target}'."
+
+    return {
+        "version": 1,
+        "target": target,
+        "status": status,
+        "ready": not blocking,
+        "summary": summary,
+        "blocking_items": [
+            {"check": check.name, "detail": check.detail, "fix": check.fix}
+            for check in blocking
+        ],
+        "warnings": [
+            {"check": check.name, "detail": check.detail, "fix": check.fix}
+            for check in warnings
+        ],
+        "next_action": next_action,
+        "actions": actions,
+    }
+
+
 def apply_safe_fixes(checks: list[Check]) -> list[str]:
     """Apply deterministic local fixes that never require user secrets."""
     actions: list[str] = []
@@ -159,7 +296,7 @@ def apply_safe_fixes(checks: list[Check]) -> list[str]:
     return actions
 
 
-def _print_human(checks: list[Check]) -> None:
+def _print_human(checks: list[Check], guidance: dict[str, Any] | None = None) -> None:
     required_failed = [c for c in checks if c.required and not c.ok]
     optional_failed = [c for c in checks if not c.required and not c.ok]
 
@@ -171,7 +308,14 @@ def _print_human(checks: list[Check]) -> None:
             print(f"      fix: {check.fix}")
 
     print("\nNext step:")
-    if required_failed:
+    if guidance:
+        action = guidance["next_action"]
+        print(f"  Owner: {action['owner']}")
+        print(f"  Action: {action['action']}")
+        if action.get("command"):
+            print(f"  Command: {action['command']}")
+        print(f"  Done when: {action['completion']}")
+    elif required_failed:
         print("  Fix the FAIL items above, then rerun: python run.py harness/doctor")
     else:
         print('  Describe a workflow and export a first Skill:')
@@ -185,6 +329,13 @@ def main():
     parser = argparse.ArgumentParser(description="Check whether RPA-Everything is ready to use.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
     parser.add_argument("--required-only", action="store_true", help="Skip Android/iPhone optional checks.")
+    parser.add_argument("--guided", action="store_true", help="Return one prioritized next action for a user or Agent.")
+    parser.add_argument(
+        "--target",
+        choices=("auto", "browser", "desktop", "android", "ios", "local"),
+        default="auto",
+        help="Treat the selected task surface as required when building guided next actions.",
+    )
     parser.add_argument(
         "--fix",
         action="store_true",
@@ -192,15 +343,26 @@ def main():
     )
     args = parser.parse_args(_argv())
 
-    checks = run_checks(include_optional=not args.required_only)
+    include_optional = not args.required_only or args.target in {"android", "ios"}
+    checks = run_checks(include_optional=include_optional)
     actions: list[str] = []
     if args.fix:
         actions = apply_safe_fixes(checks)
         if actions:
-            checks = run_checks(include_optional=not args.required_only)
+            checks = run_checks(include_optional=include_optional)
+    guidance = build_guidance(checks, target=args.target) if args.guided else None
     if args.json:
-        payload: object = [c.__dict__ for c in checks]
-        if args.fix:
+        payload: object
+        if guidance:
+            payload = {
+                **guidance,
+                "checks": [c.__dict__ for c in checks],
+            }
+            if args.fix:
+                payload["fixes"] = actions
+        else:
+            payload = [c.__dict__ for c in checks]
+        if args.fix and not guidance:
             payload = {"checks": payload, "fixes": actions}
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
@@ -209,9 +371,11 @@ def main():
             for action in actions:
                 print(f"  - {action}")
             print()
-        _print_human(checks)
+        _print_human(checks, guidance=guidance)
 
-    if any(c.required and not c.ok for c in checks):
+    if guidance and not guidance["ready"]:
+        raise SystemExit(1)
+    if not guidance and any(c.required and not c.ok for c in checks):
         raise SystemExit(1)
 
 

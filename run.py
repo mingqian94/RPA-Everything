@@ -41,16 +41,20 @@ def main():
         sys.exit(0)
 
     skill_path = sys.argv[1].removesuffix(".py").strip("/\\").replace("/", ".").replace("\\", ".")
+    skill_path = {"harness.public-demo": "harness.public_demo"}.get(skill_path, skill_path)
     # Framework commands are not Skills. Give their argparse parser only the
     # arguments after the module path so `python run.py harness/doctor --fix` works.
-    if skill_path in {"harness.doctor", "harness.runtime", "harness.demo", "harness.runs", "harness.supervise"}:
-        from harness import demo, doctor, runs, runtime, supervise
+    if skill_path in {
+        "harness.doctor", "harness.runtime", "harness.demo", "harness.public_demo", "harness.runs", "harness.supervise",
+    }:
+        from harness import demo, doctor, public_demo, runs, runtime, supervise
 
         sys.argv = [sys.argv[0], *sys.argv[2:]]
         commands = {
             "harness.doctor": doctor,
             "harness.runtime": runtime,
             "harness.demo": demo,
+            "harness.public_demo": public_demo,
             "harness.runs": runs,
             "harness.supervise": supervise,
         }

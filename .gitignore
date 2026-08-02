@@ -8,6 +8,7 @@ build/
 venv/
 *.spec
 logs/
+data/outputs/
 config.yaml
 .claude/
 .pytest_cache/

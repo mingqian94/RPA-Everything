@@ -63,3 +63,16 @@ def test_run_entrypoint_dispatches_demo(monkeypatch):
     runpy.run_path(str(Path(demo.__file__).resolve().parents[1] / "run.py"), run_name="__main__")
 
     assert called[0][1:] == ["--json"]
+
+
+@pytest.mark.unit
+def test_run_entrypoint_dispatches_public_demo(monkeypatch):
+    from harness import public_demo
+
+    called = []
+    monkeypatch.setattr(sys, "argv", ["run.py", "harness/public-demo", "--dry-run"])
+    monkeypatch.setattr(public_demo, "main", lambda: called.append(list(sys.argv)))
+
+    runpy.run_path(str(Path(public_demo.__file__).resolve().parents[1] / "run.py"), run_name="__main__")
+
+    assert called[0][1:] == ["--dry-run"]

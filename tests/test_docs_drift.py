@@ -90,8 +90,24 @@ def test_windows_first_use_acceptance_is_repeatable():
     assert "verify-first-use.ps1" in (ROOT / "QUICKSTART.zh-CN.md").read_text(encoding="utf-8")
 
 
+def test_guided_doctor_and_public_demo_are_bilingual_and_documented():
+    for filename in ("README.md", "README.zh-CN.md", "QUICKSTART.zh-CN.md", "AGENTS.md"):
+        text = (ROOT / filename).read_text(encoding="utf-8")
+        assert "doctor --guided" in text
+        assert "harness/public-demo" in text
+    assert (ROOT / "docs" / "guided-doctor.md").exists()
+    assert (ROOT / "docs" / "guided-doctor.zh-CN.md").exists()
+    assert (ROOT / "docs" / "demos" / "public-lifecycle.md").exists()
+    assert (ROOT / "docs" / "demos" / "public-lifecycle.zh-CN.md").exists()
+
+
 def test_repository_docs_exclude_campaign_specific_material():
     assert not (ROOT / "docs" / "marketing").exists()
+
+
+def test_runtime_evidence_outputs_are_ignored_by_git():
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "data/outputs/" in gitignore
 
 
 def test_app_routes_distinguish_direct_integrations_from_desktop_fallbacks():

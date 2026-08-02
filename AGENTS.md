@@ -90,12 +90,15 @@ python /path/to/rpa-everything/mcp_server.py
 powershell -ExecutionPolicy Bypass -File tools\setup.ps1  # Windows
 sh tools/setup.sh                                         # macOS / Linux
 python run.py harness/doctor
+python run.py harness/doctor --guided --target browser --json
 python run.py harness/runtime --json
 
 # Agent 自助安装：依赖 + 模板配置 + 体检 + 无 Key demo，不写入任何密钥
 powershell -ExecutionPolicy Bypass -File tools\agent-bootstrap.ps1  # Windows
 sh tools/agent-bootstrap.sh                                         # macOS / Linux
 python run.py harness/demo
+python run.py harness/public-demo --dry-run
+python run.py harness/public-demo
 
 python run.py showcase/web/extract_table -- --url https://example.com
 python run.py showcase/web/xhs/search_posts -- --keyword "露营" --output data/xhs_search.json

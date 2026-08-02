@@ -27,11 +27,12 @@ Every stage has a concrete artifact: plan output, trace JSON, Python Skill, mani
 
 ## Repeatable Demos
 
-These scripts are recording instructions, not simulated results. Each produces evidence that a reviewer can inspect.
+These are repeatable project demos, not simulated results. Each produces evidence that a reviewer can inspect; device-dependent paths still require the documented hardware.
 
-1. [Browser table extraction](demos/browser-table-extraction.md): public page, DOM extraction, output artifact.
-2. [Android draft preparation](demos/android-draft-preparation.md): real Android device, deliberately stops before final publishing.
-3. [Harness trace solidification](demos/trace-solidification.md): plan, trace JSON, generated Skill, manifest, and supervised-run boundary.
+1. [Public lifecycle](demos/public-lifecycle.md): one command produces a task card, trace preview, generated Skill, manifest, supervised run, and validated result artifact.
+2. [Browser table extraction](demos/browser-table-extraction.md): public page, DOM extraction, output artifact.
+3. [Android draft preparation](demos/android-draft-preparation.md): real Android device, deliberately stops before final publishing.
+4. [Harness trace solidification](demos/trace-solidification.md): plan, trace JSON, generated Skill, manifest, and supervised-run boundary.
 
 ## What We Do Not Claim
 

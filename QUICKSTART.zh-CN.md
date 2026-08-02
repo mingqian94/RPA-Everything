@@ -25,10 +25,13 @@ Windows：
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup.ps1
 python run.py harness/doctor --fix
+python run.py harness/doctor --guided --target browser --json
 
 # 不填写 Key 也能验证任务卡、生命周期预览和本地 Word 产物
 powershell -ExecutionPolicy Bypass -File tools\verify-first-use.ps1
 ```
+
+引导式体检只给出当前最优先的一项动作，并标记由 Agent 还是用户完成；它不会读取或回显密钥。环境就绪后，可运行 `python run.py harness/public-demo` 验证公开浏览器完整生命周期。
 
 macOS / Linux：
 

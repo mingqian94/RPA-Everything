@@ -98,3 +98,69 @@ def test_run_checks_can_skip_optional(monkeypatch):
 
     assert [c.name for c in checks] == ["python", "python_packages", "config", "chrome"]
     assert calls == ["python", "packages", "config", "chrome"]
+
+
+@pytest.mark.unit
+def test_guidance_returns_one_prioritized_agent_action_for_missing_packages():
+    guidance = doctor.build_guidance([
+        doctor.Check("python", True, "3.12"),
+        doctor.Check("python_packages", False, "missing: playwright", "Run: pip install -r requirements.txt"),
+        doctor.Check("config_yaml", False, "exists but still looks like a template", "Add a local key."),
+        doctor.Check("chrome_cdp", False, "off", "Start Chrome.", required=False),
+    ], target="browser")
+
+    assert not guidance["ready"]
+    assert guidance["status"] == "blocked"
+    assert guidance["next_action"]["id"] == "install_python_packages"
+    assert guidance["next_action"]["owner"] == "agent"
+    assert "requirements.txt" in guidance["next_action"]["command"]
+    assert {item["check"] for item in guidance["blocking_items"]} == {
+        "python_packages", "config_yaml", "chrome_cdp",
+    }
+
+
+@pytest.mark.unit
+def test_guidance_makes_target_browser_readiness_explicit():
+    guidance = doctor.build_guidance([
+        doctor.Check("python", True, "3.12"),
+        doctor.Check("python_packages", True, "ok"),
+        doctor.Check("config_yaml", True, "exists"),
+        doctor.Check("chrome_cdp", False, "off", "Start Chrome.", required=False),
+    ], target="browser")
+
+    assert not guidance["ready"]
+    assert guidance["next_action"]["id"] == "start_browser"
+    assert guidance["next_action"]["owner"] == "agent"
+    assert "Windows" in guidance["next_action"]["commands"]
+
+
+@pytest.mark.unit
+def test_guidance_ready_state_routes_agent_to_safe_task_clarification():
+    guidance = doctor.build_guidance([
+        doctor.Check("python", True, "3.12"),
+        doctor.Check("python_packages", True, "ok"),
+        doctor.Check("config_yaml", True, "exists"),
+        doctor.Check("chrome_cdp", True, "ready", required=False),
+    ], target="browser")
+
+    assert guidance["ready"]
+    assert guidance["status"] == "ready"
+    assert guidance["next_action"]["id"] == "clarify_first_task"
+    assert "harness/clarify" in guidance["next_action"]["command"]
+
+
+@pytest.mark.unit
+def test_guided_phone_target_overrides_required_only(monkeypatch):
+    include_optional_values = []
+    monkeypatch.setattr(sys, "argv", [
+        "doctor.py", "--guided", "--required-only", "--target", "android", "--json",
+    ])
+    monkeypatch.setattr(doctor, "run_checks", lambda include_optional: (
+        include_optional_values.append(include_optional)
+        or [doctor.Check("android_adb", False, "offline", "Connect device.", required=False)]
+    ))
+
+    with pytest.raises(SystemExit):
+        doctor.main()
+
+    assert include_optional_values == [True]

@@ -51,11 +51,22 @@ powershell -ExecutionPolicy Bypass -File tools\agent-bootstrap.ps1
 
 ```bash
 python run.py harness/doctor
+python run.py harness/doctor --guided --target browser --json  # 给 Agent/用户一项明确的下一步
 python run.py harness/runtime --json  # 只读输出 Agent 可用环境与下一步建议
 python run.py harness/demo            # 无 Key、无联网、无外部操作的生命周期预览
 ```
 
 如果显示 `FAIL`，按提示修复；如果只是 Android/iPhone 的 `WARN`，不用手机能力时可以先忽略。
+引导结果会明确下一步、责任人（`agent` 或 `user`）、可安全执行的命令和完成条件。详见[引导式体检](docs/guided-doctor.zh-CN.md)。
+
+要在无需登录、无需模型 Key、无外部写入的公开页面验证完整浏览器生命周期：
+
+```bash
+python run.py harness/public-demo --dry-run
+python run.py harness/public-demo
+```
+
+真实运行只有在读回声明的结果文件后才算成功。详见[公开生命周期 Demo](docs/demos/public-lifecycle.zh-CN.md)。
 
 ### 无 API Key 的第一个有用任务
 

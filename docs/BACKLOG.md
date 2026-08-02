@@ -12,6 +12,7 @@ The next milestone is not broader platform coverage. It is one non-technical use
 - [ ] Reduce first-run configuration to a guided doctor result with precise next actions, without handling or storing user secrets in the repository.
 - [ ] Verify the macOS install path with a real user or CI-capable maintainer. Do not upgrade the support claim without evidence.
 - [ ] Publish the next tagged GitHub release after the guided onboarding and real workflow demo are complete; include a concise changelog and verified platform statement.
+- [x] Add a reproducible public browser lifecycle that validates a declared result artifact without login, an LLM key, or external writes.
 - [x] Run a clean Windows installation check: setup, doctor, task clarification/no-key preview, and one local showcase. Evidence: `docs/platform-compatibility.md`.
 - [x] Turn the clean-install results into a platform compatibility matrix: Windows, macOS, Android, iPhone assist, Linux, and HarmonyOS.
 
@@ -36,6 +37,7 @@ The next milestone is not broader platform coverage. It is one non-technical use
 
 ### P1: Non-Developer Onboarding
 
+- [x] Reduce first-run diagnosis to one prioritized action with an owner, safe command, and completion condition.
 - [x] Add a safe Agent bootstrap and no-key lifecycle preview: install dependencies, create only a template config, then inspect a bundled trace without network or external actions.
 - [x] Add a read-only Agent runtime snapshot: available Skills, connected browser/device state, safety policy, and the recommended next command.
 - [x] Add a plain-language Skill review checklist before a user enables scheduling or external actions.
@@ -64,7 +66,7 @@ The next milestone is not broader platform coverage. It is one non-technical use
 
 ## Triage Rules
 
-1. A P0 item blocks the current launch milestone or weakens user trust.
+1. A P0 item blocks the current project milestone or weakens user trust.
 2. A P1 item removes repeated onboarding, maintenance, or review friction.
 3. A P2 item expands demonstrated coverage after the core workflow is stable.
 4. Every new item must state the user outcome, evidence required, platform assumptions, and external-action boundary before implementation begins.

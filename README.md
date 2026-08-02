@@ -54,11 +54,22 @@ It never writes a key, opens a login flow, or performs an external action. See [
 
 ```bash
 python run.py harness/doctor
+python run.py harness/doctor --guided --target browser --json  # one prioritized action for an Agent or user
 python run.py harness/runtime --json  # read-only Agent/runtime context
 python run.py harness/demo            # no-key, no-network lifecycle preview
 ```
 
 Fix `FAIL` items. Android/iPhone `WARN` items are optional until you need phone automation.
+The guided result names the next action, its owner (`agent` or `user`), a safe command when available, and the completion condition. See [Guided doctor](docs/guided-doctor.md).
+
+To verify the full browser lifecycle on a public page with no login, LLM key, or external write:
+
+```bash
+python run.py harness/public-demo --dry-run
+python run.py harness/public-demo
+```
+
+The real run succeeds only after reading back the declared result artifact. See [Public lifecycle demo](docs/demos/public-lifecycle.md).
 
 ### First useful task, no API key
 
