@@ -2,6 +2,8 @@
 
 This is the working backlog for a local-first Harness Agent: an Agent explores a repeated task once, then the result becomes a reviewed deterministic Skill. Priorities are ordered by user value and evidence, not by feature count.
 
+For the dated handoff snapshot, verified evidence, and user/Agent responsibilities, read [Project Status](PROJECT-STATUS.md) or [项目当前状态](PROJECT-STATUS.zh-CN.md).
+
 ## Current Milestone: First Reliable User Workflow
 
 The next milestone is not broader platform coverage. It is one non-technical user completing a useful workflow from plain-language description to a reviewed, repeatable Skill with clear evidence and recovery behavior.

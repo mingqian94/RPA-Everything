@@ -135,6 +135,18 @@ def test_user_templates_have_english_and_chinese_versions():
         assert (ROOT / "docs" / f"{stem}.zh-CN.md").exists()
 
 
+def test_project_handoff_is_bilingual_and_linked_from_agent_guide():
+    status_en = ROOT / "docs" / "PROJECT-STATUS.md"
+    status_zh = ROOT / "docs" / "PROJECT-STATUS.zh-CN.md"
+    agent_guide = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+
+    assert status_en.exists()
+    assert status_zh.exists()
+    assert "PROJECT-STATUS.zh-CN.md" in agent_guide
+    assert "desktop Agent" in status_en.read_text(encoding="utf-8")
+    assert "桌面端 Agent" in status_zh.read_text(encoding="utf-8")
+
+
 def test_active_local_markdown_links_resolve():
     broken: list[str] = []
     for path in ROOT.rglob("*.md"):
