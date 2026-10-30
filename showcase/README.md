@@ -31,6 +31,12 @@
 
 直连类需要按具体应用完成安装和认证后再加入；不能把没有接入的 MCP/CLI 当成已可用能力。详见 [app/README.md](app/README.md)。
 
+## Legacy imports
+
+Historical projects that are retained for code and delivery-reference live in
+[`legacy/`](legacy/README.md). They are intentionally excluded from Skill
+discovery and are not part of the supported runnable showcase catalog.
+
 ## Office 文件
 
 纯文件格式操作，不需要打开对应应用，不需要屏幕，可以直接跑在服务器上。

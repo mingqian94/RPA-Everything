@@ -19,7 +19,9 @@ def list_skills() -> list[str]:
         if not base_dir.is_dir():
             continue
         for p in sorted(base_dir.rglob("*.py")):
-            if p.name.startswith("_"):
+            # Historical source imports live under showcase/legacy.  They are
+            # retained for reference, not registered as runnable Skills.
+            if p.name.startswith("_") or "legacy" in p.relative_to(ROOT).parts:
                 continue
             result.append(p.relative_to(ROOT).with_suffix("").as_posix())
     return result

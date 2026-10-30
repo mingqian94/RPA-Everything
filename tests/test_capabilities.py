@@ -1,6 +1,7 @@
 """Capability catalog tests."""
 
 from core.capabilities import build_skill_registry
+from core.skills import list_skills
 
 
 def test_registry_includes_builtins_and_discovered_skills():
@@ -29,3 +30,7 @@ def test_desktop_app_showcase_is_registered_under_fallback_route():
 
     assert key in registry
     assert "桌面 UI Skill" in registry[key]["hint"]
+
+
+def test_legacy_showcases_are_not_discovered_as_runnable_skills():
+    assert not any(path.startswith("showcase/legacy/") for path in list_skills())
